@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CMS Kelola Landing Page — PT. WAHANA ADYA</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              50 : '#eff6ff',
+              100: '#dbeafe',
+              500: '#005088',
+              600: '#004373',
+              700: '#00355b',
+            },
+            surface: '#f8fafc',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    ::-webkit-scrollbar           { width:5px; height:5px; }
+    ::-webkit-scrollbar-track     { background:#f1f5f9; }
+    ::-webkit-scrollbar-thumb     { background:#cbd5e1; border-radius:9999px; }
+    #sidebar { width: 220px; transition: width .25s cubic-bezier(.4,0,.2,1); }
+    #sidebar.sidebar-collapsed { width: 68px; }
+    #sidebar.sidebar-collapsed .nav-label,
+    #sidebar.sidebar-collapsed .brand-full,
+    #sidebar.sidebar-collapsed .search-bar,
+    #sidebar.sidebar-collapsed #sidebar-bottom { display:none; }
+    #sidebar.sidebar-collapsed .brand-icon { margin:auto; }
+    .fade-in { animation: fadeIn .3s ease both; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+  </style>
+</head>
+
+<body class="bg-surface font-sans antialiased h-full flex overflow-hidden text-slate-700">
+
+<!-- ══════════════════════════════════════════════
+     SIDEBAR
+════════════════════════════════════════════════ -->
+<aside id="sidebar" class="h-screen bg-white border-r border-slate-200 flex flex-col shrink-0 shadow-sm z-30 select-none overflow-hidden">
+  <div class="flex items-center gap-2.5 px-4 py-4 border-b border-slate-100">
+    <div class="brand-icon w-8 h-8 rounded-lg bg-brand-500 flex items-center justify-center shrink-0 text-white font-extrabold text-sm">W</div>
+    <div class="brand-full min-w-0">
+      <p class="text-xs font-extrabold text-slate-800 uppercase tracking-wide">Wahana Adya</p>
+      <p class="text-[10px] text-slate-400 font-medium truncate">CMS Person / Consultant</p>
+    </div>
+  </div>
+
+  <nav class="flex-1 px-2 py-2 space-y-0.5 overflow-y-auto">
+    <a href="dashboard.html" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-medium">
+      <i class="fa-solid fa-chart-pie w-4 shrink-0 text-center"></i><span class="nav-label">Dashboard</span>
+    </a>
+    <a href="landing.html" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl bg-brand-500 text-white font-semibold text-sm">
+      <i class="fa-solid fa-house w-4 shrink-0 text-center"></i><span class="nav-label">Landing Page</span>
+    </a>
+    <a href="about.html" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-medium">
+      <i class="fa-solid fa-circle-info w-4 shrink-0 text-center"></i><span class="nav-label">About Us</span>
+    </a>
+    <a href="services.html" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-medium">
+      <i class="fa-solid fa-briefcase w-4 shrink-0 text-center"></i><span class="nav-label">Services</span>
+    </a>
+    <a href="portfolio.html" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-medium">
+      <i class="fa-solid fa-layer-group w-4 shrink-0 text-center"></i><span class="nav-label">Portfolio</span>
+    </a>
+    <div class="my-2 border-t border-slate-100"></div>
+    <a href="messages.html" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-medium">
+      <i class="fa-solid fa-envelope w-4 shrink-0 text-center"></i><span class="nav-label">Messages</span>
+      <span class="nav-label ml-auto bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5 py-px">5</span>
+    </a>
+    <a href="settings.html" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-medium">
+      <i class="fa-solid fa-gear w-4 shrink-0 text-center"></i><span class="nav-label">Settings</span>
+    </a>
+  </nav>
+
+  <div id="sidebar-bottom" class="px-3 py-3 border-t border-slate-100 text-[10px] text-slate-400">
+    <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1"></span> Online &bull; Latency 24ms
+  </div>
+</aside>
+
+<!-- ══════════════════════════════════════════════
+     MAIN CONTENT
+════════════════════════════════════════════════ -->
+<div class="flex-1 flex flex-col h-screen overflow-hidden">
+  <header class="bg-white border-b border-slate-200 px-5 h-14 flex items-center justify-between shrink-0 z-20 shadow-sm">
+    <div class="flex items-center gap-3">
+      <button id="sidebar-toggle" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500">
+        <i class="fa-solid fa-angles-left text-sm"></i>
+      </button>
+      <div class="flex items-center gap-1.5 text-xs text-slate-400">
+        <a href="dashboard.html" class="hover:text-slate-600">CMS Panel</a>
+        <i class="fa-solid fa-chevron-right text-[9px]"></i>
+        <span class="text-slate-700 font-semibold">Konfigurasi Landing Page</span>
+      </div>
+    </div>
+    <div class="w-8 h-8 rounded-full bg-brand-500 text-white text-xs font-extrabold flex items-center justify-center">MN</div>
+  </header>
+
+  <main class="flex-1 overflow-y-auto p-6 space-y-6 bg-surface max-w-5xl">
+    <div class="fade-in">
+      <h1 class="text-xl font-extrabold text-slate-900">Konfigurasi Beranda &amp; Hero Banner</h1>
+      <p class="text-xs text-slate-500 mt-0.5">Kelola headline, narasi profil, gambar hero, dan urutan seksi beranda</p>
+    </div>
+
+    <!-- Form Setting Landing Page -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5 fade-in">
+      <h2 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-3">1. Hero Banner Utama</h2>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Badge Tagline</label>
+          <input type="text" id="landing-badge" value="45+ Tahun Pengalaman Rekayasa Teknik & Keairan di Indonesia"
+            class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Headline Utama (Judul Besar)</label>
+          <input type="text" id="landing-headline" value="Solusi Konsultansi Teknik, Perencanaan Keairan, & Manajemen Konstruksi"
+            class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Sub-Headline / Paragraf Pengantar</label>
+          <textarea id="landing-subtext" rows="3"
+            class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none">Mitra terpercaya BWS, BBWS, dan Kementerian PUPR sejak 1977 dalam Detailed Engineering Design (DED) Bendungan, Supervisi Irigasi, Survey Geoteknik, serta Pemetaan GIS.</textarea>
+        </div>
+      </div>
+
+      <h2 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-3 pt-3">2. Metrik Counter Real-Time</h2>
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Tahun Berdiri</label>
+          <input type="text" id="metric-tahun" value="1977 (45+ Thn)" class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Total Proyek</label>
+          <input type="text" id="metric-proyek" value="122+ Proyek" class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Pilar Layanan</label>
+          <input type="text" id="metric-layanan" value="18 Layanan" class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Akreditasi LPJK</label>
+          <input type="text" id="metric-lpjk" value="100% Terverifikasi" class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+        <a href="../index.html" target="_blank" class="text-xs text-brand-600 font-semibold hover:underline flex items-center gap-1">
+          <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i> Pratinjau Live Landing Page
+        </a>
+        <button onclick="saveLandingConfig()" class="px-5 py-2.5 bg-brand-500 hover:bg-brand-600 text-white rounded-xl text-xs font-bold shadow-sm transition">
+          <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Konfigurasi Beranda
+        </button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="../Assets/js/mock-data.js"></script>
+<script src="../Assets/js/main.js"></script>
+<script>
+function saveLandingConfig() {
+  const config = {
+    badge: document.getElementById('landing-badge').value,
+    headline: document.getElementById('landing-headline').value,
+    subtext: document.getElementById('landing-subtext').value,
+    tahun: document.getElementById('metric-tahun').value,
+    proyek: document.getElementById('metric-proyek').value,
+    layanan: document.getElementById('metric-layanan').value,
+    lpjk: document.getElementById('metric-lpjk').value,
+  };
+  localStorage.setItem('wahana_landing_config', JSON.stringify(config));
+  alert('Konfigurasi Landing Page berhasil disimpan!');
+}
+</script>
+
+</body>
+</html>

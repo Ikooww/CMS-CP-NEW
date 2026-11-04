@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PT. WAHANA ADYA — Engineering Consultant & CMS Portal</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <!-- Google Fonts: Inter & Merriweather -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Merriweather:wght@700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Merriweather', 'serif'],
+          },
+          colors: {
+            brand: {
+              50 : '#eff6ff',
+              100: '#dbeafe',
+              500: '#005088',
+              600: '#004373',
+              700: '#00355b',
+              800: '#002845',
+              900: '#001a2e',
+            },
+            accent: {
+              DEFAULT: '#11CAA0',
+              50: '#ecfdf5',
+              500: '#11CAA0',
+              600: '#0ea784',
+            },
+          },
+        },
+      },
+    };
+  </script>
+</head>
+
+<body class="bg-slate-50 font-sans antialiased text-slate-800 flex flex-col min-h-screen">
+
+  <!-- ── TOP NAVBAR ── -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-brand-500 flex items-center justify-center text-white font-extrabold text-base shadow-sm">
+          W
+        </div>
+        <div>
+          <span class="font-extrabold text-slate-900 tracking-wide uppercase text-sm block">PT. WAHANA ADYA</span>
+          <span class="text-[10px] text-slate-400 font-medium tracking-wider block">ENGINEERING CONSULTANT • EST. 1977</span>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600">
+        <a href="#tentang" class="hover:text-brand-500 transition">Tentang Kami</a>
+        <a href="#layanan" class="hover:text-brand-500 transition">Layanan</a>
+        <a href="#portofolio" class="hover:text-brand-500 transition">Portofolio</a>
+        <a href="#kontak" class="hover:text-brand-500 transition">Kontak</a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <a href="pages/dashboard.html"
+          class="flex items-center gap-2 px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white rounded-xl text-xs font-bold shadow-sm transition">
+          <i class="fa-solid fa-lock text-xs"></i>
+          <span>Masuk CMS Admin</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── HERO SECTION ── -->
+  <section class="relative bg-gradient-to-b from-brand-900 via-brand-800 to-slate-900 text-white py-20 px-6 overflow-hidden">
+    <!-- Background grid decoration -->
+    <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]"></div>
+    
+    <div class="max-w-5xl mx-auto text-center relative z-10 space-y-6">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-accent text-xs font-semibold backdrop-blur-md">
+        <span class="w-2 h-2 rounded-full bg-accent animate-pulse"></span>
+        45+ Tahun Pengalaman Rekayasa Teknik &amp; Keairan di Indonesia
+      </div>
+
+      <h1 class="font-serif text-3xl sm:text-5xl font-extrabold leading-tight tracking-tight max-w-4xl mx-auto">
+        Solusi Konsultansi Teknik, Perencanaan Keairan, &amp; Manajemen Konstruksi
+      </h1>
+
+      <p class="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed">
+        Mitra terpercaya BWS, BBWS, dan Kementerian PUPR sejak 1977 dalam Detailed Engineering Design (DED) Bendungan, Supervisi Irigasi, Survey Geoteknik, serta Pemetaan GIS.
+      </p>
+
+      <div class="pt-4 flex flex-wrap items-center justify-center gap-3">
+        <a href="pages/dashboard.html"
+          class="px-6 py-3 bg-accent hover:bg-accent-600 text-slate-900 font-extrabold rounded-xl text-xs sm:text-sm shadow-lg transition flex items-center gap-2">
+          <i class="fa-solid fa-gauge-high"></i> Buka Back-Office CMS
+        </a>
+        <a href="pages/portfolio.html"
+          class="px-6 py-3 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl text-xs sm:text-sm border border-white/20 backdrop-blur-md transition flex items-center gap-2">
+          <i class="fa-solid fa-layer-group"></i> Lihat Portofolio Proyek
+        </a>
+      </div>
+
+      <!-- Stats counter row -->
+      <div class="pt-12 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto text-left">
+        <div class="bg-white/5 border border-white/10 p-4 rounded-2xl backdrop-blur-md">
+          <p class="text-2xl font-black text-white">45+</p>
+          <p class="text-xs text-slate-300 mt-0.5">Tahun Pengalaman (1977)</p>
+        </div>
+        <div class="bg-white/5 border border-white/10 p-4 rounded-2xl backdrop-blur-md">
+          <p class="text-2xl font-black text-accent">122+</p>
+          <p class="text-xs text-slate-300 mt-0.5">Proyek Portofolio Sukses</p>
+        </div>
+        <div class="bg-white/5 border border-white/10 p-4 rounded-2xl backdrop-blur-md">
+          <p class="text-2xl font-black text-white">18</p>
+          <p class="text-xs text-slate-300 mt-0.5">Layanan Spesialisasi Rekayasa</p>
+        </div>
+        <div class="bg-white/5 border border-white/10 p-4 rounded-2xl backdrop-blur-md">
+          <p class="text-2xl font-black text-emerald-400">100%</p>
+          <p class="text-xs text-slate-300 mt-0.5">Sertifikasi LPJK &amp; PUPR</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 4 PILAR LAYANAN UTAMA ── -->
+  <section id="layanan" class="py-16 px-6 max-w-7xl mx-auto w-full">
+    <div class="text-center max-w-2xl mx-auto mb-12">
+      <span class="text-xs font-bold text-brand-500 uppercase tracking-widest">Pilar Layanan Rekayasa</span>
+      <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Bidang Keahlian PT. WAHANA ADYA</h2>
+      <p class="text-xs text-slate-500 mt-2">Dukungan tenaga ahli bersertifikasi Madya &amp; Utama untuk proyek infrastruktur strategis nasional.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+        <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl mb-4">
+          <i class="fa-solid fa-water"></i>
+        </div>
+        <h3 class="font-bold text-slate-800 text-base">Detailed Engineering Design (DED)</h3>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+          Perencanaan teknis bendungan, embung serbaguna, saluran irigasi primer/sekunder, dan bangunan pengendali banjir sungai.
+        </p>
+        <span class="inline-block mt-4 text-xs font-bold text-brand-500">Lihat 5 Proyek DED &rarr;</span>
+      </div>
+
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl mb-4">
+          <i class="fa-solid fa-helmet-safety"></i>
+        </div>
+        <h3 class="font-bold text-slate-800 text-base">Supervisi &amp; Pengawasan Konstruksi</h3>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+          Manajemen mutu, jadwal, keselamatan konstruksi pada pekerjaan rehabilitasi jaringan irigasi dan bangunan pengaman pantai.
+        </p>
+        <span class="inline-block mt-4 text-xs font-bold text-emerald-600">Lihat 5 Proyek Supervisi &rarr;</span>
+      </div>
+
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+        <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl mb-4">
+          <i class="fa-solid fa-compass-drafting"></i>
+        </div>
+        <h3 class="font-bold text-slate-800 text-base">Survey, Investigasi &amp; Geoteknik (SID)</h3>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+          Penyelidikan tanah (boring &amp; SPT), pemetaan topografi, bathimetri waduk, dan analisis kestabilan fondasi struktur.
+        </p>
+        <span class="inline-block mt-4 text-xs font-bold text-purple-600">Lihat 5 Proyek Survey &rarr;</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SHORTCUT PANEL BACKOFFICE ── -->
+  <section class="bg-slate-100 py-12 px-6 border-t border-slate-200">
+    <div class="max-w-4xl mx-auto bg-white rounded-2xl border border-slate-200 p-8 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
+      <div>
+        <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full uppercase">Client-Side Architecture</span>
+        <h3 class="text-lg font-bold text-slate-900 mt-2">Masuk ke Panel Pengelolaan Konten (CMS)</h3>
+        <p class="text-xs text-slate-500 mt-1 max-w-lg">
+          Akses backoffice interaktif: Dashboard Overview, Chart.js Analytics, dan CRUD Portofolio Proyek berbasis LocalStorage.
+        </p>
+      </div>
+      <div class="flex items-center gap-3 shrink-0">
+        <a href="pages/dashboard.html"
+          class="px-5 py-2.5 bg-brand-500 hover:bg-brand-600 text-white rounded-xl text-xs font-bold shadow-sm transition">
+          Buka Dashboard
+        </a>
+        <a href="pages/portfolio.html"
+          class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold border border-slate-200 transition">
+          CRUD Portofolio
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FOOTER ── -->
+  <footer class="mt-auto bg-white border-t border-slate-200 py-6 px-6 text-center text-xs text-slate-500">
+    <p>&copy; 2026 PT. WAHANA ADYA — Engineering Consultant. Dikembangkan oleh <strong>Muhamad Niko Aninda Putra</strong> (NIM: 231011401778).</p>
+  </footer>
+
+</body>
+</html>

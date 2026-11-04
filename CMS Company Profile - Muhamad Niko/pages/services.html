@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kelola Layanan Jasa — PT. WAHANA ADYA CMS</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              50 : '#eff6ff',
+              100: '#dbeafe',
+              500: '#005088',
+              600: '#004373',
+              700: '#00355b',
+            },
+            surface: '#f8fafc',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    ::-webkit-scrollbar           { width:5px; height:5px; }
+    ::-webkit-scrollbar-track     { background:#f1f5f9; }
+    ::-webkit-scrollbar-thumb     { background:#cbd5e1; border-radius:9999px; }
+    #sidebar { width: 220px; transition: width .25s cubic-bezier(.4,0,.2,1); }
+    #sidebar.sidebar-collapsed { width: 68px; }
+    #sidebar.sidebar-collapsed .nav-label,
+    #sidebar.sidebar-collapsed .brand-full,
+    #sidebar.sidebar-collapsed .search-bar,
+    #sidebar.sidebar-collapsed #sidebar-bottom { display:none; }
+    #sidebar.sidebar-collapsed .brand-icon { margin:auto; }
+    .fade-in { animation: fadeIn .3s ease both; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+  </style>
+</head>
+
+<body class="bg-surface font-sans antialiased h-full flex overflow-hidden text-slate-700">
+
+<!-- ══════════════════════════════════════════════
+     MODAL TAMBAH/EDIT LAYANAN
+════════════════════════════════════════════════ -->
+<div id="service-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden fade-in border border-slate-100">
+    <div class="px-6 py-4 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
+      <h2 id="modal-title" class="text-base font-bold text-slate-800">Tambah Layanan Jasa</h2>
+      <button onclick="closeModal()" class="w-8 h-8 rounded-lg hover:bg-slate-200 text-slate-400 flex items-center justify-center">
+        <i class="fa-solid fa-xmark text-sm"></i>
+      </button>
+    </div>
+    <form id="service-form" onsubmit="handleSaveService(event)" class="p-6 space-y-4">
+      <input type="hidden" id="service-id" />
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Layanan Jasa <span class="text-rose-500">*</span></label>
+        <input type="text" id="service-nama" required placeholder="Contoh: DED Jaringan Irigasi Primer"
+          class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Pilar Bidang <span class="text-rose-500">*</span></label>
+        <select id="service-pilar" required class="w-full text-xs px-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+          <option value="SDA & Keairan">SDA &amp; Keairan</option>
+          <option value="Supervisi Konstruksi">Supervisi Konstruksi</option>
+          <option value="Geoteknik & Geologi">Geoteknik &amp; Geologi</option>
+          <option value="Lingkungan & IPAL">Lingkungan &amp; IPAL</option>
+          <option value="Transportasi & Jalan">Transportasi &amp; Jalan</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Icon FontAwesome</label>
+        <input type="text" id="service-icon" value="fa-water" placeholder="fa-water / fa-compass-drafting"
+          class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Deskripsi Spesifikasi</label>
+        <textarea id="service-desc" rows="3" required placeholder="Uraian ruang lingkup jasa layanan teknik..."
+          class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none"></textarea>
+      </div>
+      <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+        <button type="button" onclick="closeModal()" class="px-4 py-2 border rounded-xl text-xs font-semibold text-slate-600">Batal</button>
+        <button type="submit" class="px-5 py-2 bg-brand-500 hover:bg-brand-600 text-white rounded-xl text-xs font-semibold shadow-sm">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SIDEBAR
+════════════════════════════════════════════════ -->
+<aside id="sidebar" class="h-screen bg-white border-r border-slate-200 flex flex-col shrink-0 shadow-sm z-30 select-none overflow-hidden">
+  <div class="flex items-center gap-2.5 px-4 py-4 border-b border-slate-100">
+    <div class="brand-icon w-8 h-8 rounded-lg bg-brand-500 flex items-center justify-center shrink-0 text-white font-extrabold text-sm">W</div>
+    <div class="brand-full min-w-0">
+      <p class="text-xs font-extrabold text-slate-800 uppercase tracking-wide">Wahana Adya</p>
+      <p class="text-[10px] text-slate-400 font-medium truncate">CMS Person / Consultant</p>
+    </div>
+  </div>
+
+  <div class="search-bar px-3 pt-3 pb-1">
+    <div class="relative">
+      <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+      <input type="text" placeholder="Cari menu..." class="w-full pl-7 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none" />
+    </div>
+  </div>
+
+  <nav class="flex-1 px-2 py-2 space-y-0.5 overflow-y-auto">
+    <a href="dashboard.html" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-medium">
+      <i class="fa-solid fa-chart-pie w-4 shrink-0 text-center"></i><span class="nav-label">Dashboard</span>
+    </a>
+    <a href="landing.html" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-medium">
+      <i class="fa-solid fa-house w-4 shrink-0 text-center"></i><span class="nav-label">Landing Page</span>
+    </a>
+    <a href="about.html" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-medium">
+      <i class="fa-solid fa-circle-info w-4 shrink-0 text-center"></i><span class="nav-label">About Us</span>
+    </a>
+    <a href="services.html" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl bg-brand-500 text-white font-semibold text-sm">
+      <i class="fa-solid fa-briefcase w-4 shrink-0 text-center"></i><span class="nav-label">Services</span>
+    </a>
+    <a href="portfolio.html" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-medium">
+      <i class="fa-solid fa-layer-group w-4 shrink-0 text-center"></i><span class="nav-label">Portfolio</span>
+    </a>
+    <div class="my-2 border-t border-slate-100"></div>
+    <a href="messages.html" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-medium">
+      <i class="fa-solid fa-envelope w-4 shrink-0 text-center"></i><span class="nav-label">Messages</span>
+      <span class="nav-label ml-auto bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5 py-px">5</span>
+    </a>
+    <a href="settings.html" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-medium">
+      <i class="fa-solid fa-gear w-4 shrink-0 text-center"></i><span class="nav-label">Settings</span>
+    </a>
+  </nav>
+
+  <div id="sidebar-bottom" class="px-3 py-3 border-t border-slate-100 text-[10px] text-slate-400">
+    <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1"></span> Online &bull; Latency 24ms
+  </div>
+</aside>
+
+<!-- ══════════════════════════════════════════════
+     MAIN
+════════════════════════════════════════════════ -->
+<div class="flex-1 flex flex-col h-screen overflow-hidden">
+  <header class="bg-white border-b border-slate-200 px-5 h-14 flex items-center justify-between shrink-0 z-20 shadow-sm">
+    <div class="flex items-center gap-3">
+      <button id="sidebar-toggle" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500">
+        <i class="fa-solid fa-angles-left text-sm"></i>
+      </button>
+      <div class="flex items-center gap-1.5 text-xs text-slate-400">
+        <a href="dashboard.html" class="hover:text-slate-600">CMS Panel</a>
+        <i class="fa-solid fa-chevron-right text-[9px]"></i>
+        <span class="text-slate-700 font-semibold">Kelola Layanan</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <button onclick="openCreateModal()" class="flex items-center gap-2 px-3.5 py-1.5 bg-brand-500 hover:bg-brand-600 text-white rounded-xl text-xs font-semibold shadow-sm transition">
+        <i class="fa-solid fa-plus"></i><span>Tambah Layanan</span>
+      </button>
+      <div class="w-8 h-8 rounded-full bg-brand-500 text-white text-xs font-extrabold flex items-center justify-center">MN</div>
+    </div>
+  </header>
+
+  <main class="flex-1 overflow-y-auto p-5 space-y-5 bg-surface">
+    <div class="fade-in flex items-center justify-between">
+      <div>
+        <h1 class="text-xl font-extrabold text-slate-900">Kelola 18 Bidang Layanan Jasa</h1>
+        <p class="text-xs text-slate-500 mt-0.5">Manajemen pilar layanan konsultansi rekayasa teknik PT. WAHANA ADYA</p>
+      </div>
+      <span class="text-xs font-bold bg-brand-50 text-brand-700 px-3 py-1 rounded-xl border border-brand-100" id="total-badge">18 Layanan Aktif</span>
+    </div>
+
+    <!-- Grid Layanan -->
+    <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 fade-in">
+      <!-- Injected by JS -->
+    </div>
+  </main>
+</div>
+
+<script src="../Assets/js/mock-data.js"></script>
+<script src="../Assets/js/main.js"></script>
+
+<script>
+const LS_SERVICES = 'wahana_services_data';
+const INITIAL_SERVICES = [
+  { id: 1, nama: 'DED Bendungan & Bangunan Air', pilar: 'SDA & Keairan', icon: 'fa-water', desc: 'Detail Engineering Design tubuh bendungan, pelimpah (spillway), terowongan pengelak, dan instrumentasi bendungan.' },
+  { id: 2, nama: 'Perencanaan Jaringan Irigasi Rawa & Air Tanah', pilar: 'SDA & Keairan', icon: 'fa-faucet-drip', desc: 'Perencanaan saluran primer, sekunder, tersier, bangunan bagi/sadap, serta tata kelola air rawa pasang surut.' },
+  { id: 3, nama: 'Supervisi Konstruksi Bendungan', pilar: 'Supervisi Konstruksi', icon: 'fa-helmet-safety', desc: 'Pengawasan mutu material timbunan, beton struktur, pengujian laboratorium, dan keselamatan konstruksi K3.' },
+  { id: 4, nama: 'Penyelidikan Geoteknik & Uji Mekanika Tanah', pilar: 'Geoteknik & Geologi', icon: 'fa-bore-hole', desc: 'Boring mesin, SPT, CPT (Sondir), uji permeabilitas air (Lugeon), serta analisis daya dukung fondasi.' },
+  { id: 5, nama: 'Pemetaan Topografi & Bathimetri Spasial', pilar: 'Geoteknik & Geologi', icon: 'fa-map-location-dot', desc: 'Pengukuran terestris total station, pemetaan drone fotogrametri, dan sonar bathimetri dasar waduk.' },
+  { id: 6, nama: 'Kajian AMDAL & Pemodelan Hidrologi', pilar: 'Lingkungan & IPAL', icon: 'fa-seedling', desc: 'Analisis dampak lingkungan, neraca air (water balance), pemodelan hidrolika HEC-RAS, dan mitigasi banjir.' },
+];
+
+function getServices() {
+  const data = localStorage.getItem(LS_SERVICES);
+  if (!data) {
+    localStorage.setItem(LS_SERVICES, JSON.stringify(INITIAL_SERVICES));
+    return INITIAL_SERVICES;
+  }
+  return JSON.parse(data);
+}
+
+function renderServices() {
+  const list = getServices();
+  const grid = document.getElementById('services-grid');
+  document.getElementById('total-badge').textContent = `${list.length} Layanan Aktif`;
+
+  grid.innerHTML = list.map(s => `
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between hover:shadow-md transition">
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center text-lg">
+            <i class="fa-solid ${s.icon || 'fa-briefcase'}"></i>
+          </div>
+          <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">${s.pilar}</span>
+        </div>
+        <h3 class="font-bold text-slate-800 text-sm mb-1">${s.nama}</h3>
+        <p class="text-xs text-slate-500 leading-relaxed">${s.desc}</p>
+      </div>
+      <div class="mt-4 pt-3 border-t border-slate-100 flex justify-end gap-2">
+        <button onclick="editService(${s.id})" class="px-2.5 py-1 text-xs rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 font-semibold transition">Edit</button>
+        <button onclick="deleteService(${s.id})" class="px-2.5 py-1 text-xs rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 font-semibold transition">Hapus</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openCreateModal() {
+  document.getElementById('service-form').reset();
+  document.getElementById('service-id').value = '';
+  document.getElementById('modal-title').textContent = 'Tambah Layanan Jasa';
+  document.getElementById('service-modal').classList.remove('hidden');
+}
+
+function closeModal() {
+  document.getElementById('service-modal').classList.add('hidden');
+}
+
+function editService(id) {
+  const list = getServices();
+  const item = list.find(s => s.id === id);
+  if (!item) return;
+  document.getElementById('service-id').value   = item.id;
+  document.getElementById('service-nama').value = item.nama;
+  document.getElementById('service-pilar').value= item.pilar;
+  document.getElementById('service-icon').value = item.icon;
+  document.getElementById('service-desc').value = item.desc;
+  document.getElementById('modal-title').textContent = 'Edit Layanan Jasa';
+  document.getElementById('service-modal').classList.remove('hidden');
+}
+
+function deleteService(id) {
+  if (confirm('Hapus layanan jasa ini?')) {
+    let list = getServices().filter(s => s.id !== id);
+    localStorage.setItem(LS_SERVICES, JSON.stringify(list));
+    renderServices();
+  }
+}
+
+function handleSaveService(e) {
+  e.preventDefault();
+  const id = document.getElementById('service-id').value;
+  let list = getServices();
+  const payload = {
+    nama : document.getElementById('service-nama').value.trim(),
+    pilar: document.getElementById('service-pilar').value,
+    icon : document.getElementById('service-icon').value.trim() || 'fa-briefcase',
+    desc : document.getElementById('service-desc').value.trim(),
+  };
+
+  if (id) {
+    const idx = list.findIndex(s => s.id === Number(id));
+    if (idx !== -1) list[idx] = { id: Number(id), ...payload };
+  } else {
+    list.push({ id: Date.now(), ...payload });
+  }
+
+  localStorage.setItem(LS_SERVICES, JSON.stringify(list));
+  closeModal();
+  renderServices();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderServices();
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CMS Admin Panel - Muhamad Niko</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* ===== CUSTOM SCROLLBAR ===== */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+        /* ===== PAGE TRANSITION ===== */
+        .page { display: none; animation: fadeSlideIn 0.25s ease; }
+        .page.active { display: block; }
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.45); backdrop-filter: blur(3px);
+            z-index: 50; align-items: center; justify-content: center;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal-box { animation: modalPop 0.2s ease; }
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.92); }
+            to   { opacity: 1; transform: scale(1); }
+        }
+
+        /* ===== TOAST ===== */
+        #toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 100; display: flex; flex-direction: column; gap: 10px; }
+        .toast {
+            display: flex; align-items: center; gap: 10px;
+            padding: 12px 18px; border-radius: 10px; color: white;
+            font-size: 0.875rem; font-weight: 500; min-width: 260px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            animation: toastIn 0.3s ease;
+        }
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(50px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+        .toast.success { background: #16a34a; }
+        .toast.error   { background: #dc2626; }
+        .toast.info    { background: #2563eb; }
+        .toast.warning { background: #d97706; }
+
+        /* ===== SIDEBAR ACTIVE NAV ===== */
+        .nav-item.active {
+            background: #2563eb !important;
+            color: white !important;
+        }
+        .nav-item { transition: all 0.15s ease; }
+
+        /* ===== TABLE HOVER ===== */
+        tbody tr { transition: background 0.12s; }
+        tbody tr:hover { background: #f8fafc; }
+
+        /* ===== BADGE ===== */
+        .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 9999px; font-size: 0.72rem; font-weight: 600; }
+
+        /* ===== SEARCH HIGHLIGHT ===== */
+        .highlight { background: #fef08a; border-radius: 2px; }
+
+        /* ===== STAT CARD HOVER ===== */
+        .stat-card { transition: transform 0.15s, box-shadow 0.15s; }
+        .stat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+
+        /* ===== CONFIRM DIALOG ===== */
+        #confirm-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.45); backdrop-filter: blur(3px);
+            z-index: 60; align-items: center; justify-content: center;
+        }
+        #confirm-overlay.open { display: flex; }
+    </style>
+</head>
+
+<body class="bg-gray-100 font-sans antialiased flex h-screen overflow-hidden">
+
+<!-- ==================== TOAST CONTAINER ==================== -->
+<div id="toast-container"></div>
+
+<!-- ==================== CONFIRM DIALOG ==================== -->
+<div id="confirm-overlay">
+    <div class="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-sm mx-4">
+        <div class="flex items-center gap-3 mb-3">
+            <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center text-red-600">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="font-bold text-gray-800 text-lg">Konfirmasi Hapus</h3>
+        </div>
+        <p class="text-sm text-gray-500 mb-5" id="confirm-message">Apakah kamu yakin ingin menghapus data ini? Tindakan ini tidak dapat dibatalkan.</p>
+        <div class="flex gap-3 justify-end">
+            <button onclick="closeConfirm()" class="px-4 py-2 text-sm rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-50 transition">Batal</button>
+            <button id="confirm-ok-btn" class="px-4 py-2 text-sm rounded-lg bg-red-600 text-white hover:bg-red-700 transition font-semibold">Ya, Hapus</button>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== MODAL FORM ==================== -->
+<div id="modal-overlay" class="modal-overlay">
+    <div class="modal-box bg-white rounded-2xl shadow-2xl w-full max-w-lg mx-4 overflow-hidden">
+        <div class="flex items-center justify-between p-5 border-b border-gray-100">
+            <h2 id="modal-title" class="font-bold text-gray-800 text-lg">Tambah Data</h2>
+            <button onclick="closeModal()" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-500 transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div class="p-5" id="modal-body"><!-- Dynamic form injected here --></div>
+        <div class="flex justify-end gap-3 px-5 pb-5">
+            <button onclick="closeModal()" class="px-4 py-2 text-sm rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-50 transition">Batal</button>
+            <button id="modal-save-btn" onclick="saveModalData()" class="px-5 py-2 text-sm rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition font-semibold flex items-center gap-2">
+                <i class="fa-solid fa-floppy-disk"></i> Simpan
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== 1. SIDEBAR ==================== -->
+<aside class="w-64 bg-slate-900 text-white flex flex-col shrink-0">
+    <div class="p-5 text-lg font-bold border-b border-slate-800 flex items-center gap-3">
+        <i class="fa-solid fa-cube text-blue-500"></i>
+        <span>CMS Profile</span>
+    </div>
+
+    <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
+        <a href="#" id="nav-dashboard" onclick="showPage('dashboard', this)"
+            class="nav-item active flex items-center gap-3 px-4 py-3 rounded-lg text-white font-medium">
+            <i class="fa-solid fa-chart-line w-5"></i> Dashboard
+        </a>
+        <a href="#" id="nav-artikel" onclick="showPage('artikel', this)"
+            class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white">
+            <i class="fa-solid fa-newspaper w-5"></i> Artikel / Berita
+        </a>
+        <a href="#" id="nav-layanan" onclick="showPage('layanan', this)"
+            class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white">
+            <i class="fa-solid fa-briefcase w-5"></i> Layanan
+        </a>
+        <a href="#" id="nav-galeri" onclick="showPage('galeri', this)"
+            class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white">
+            <i class="fa-solid fa-images w-5"></i> Galeri
+        </a>
+        <a href="#" id="nav-pengguna" onclick="showPage('pengguna', this)"
+            class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white">
+            <i class="fa-solid fa-users w-5"></i> Pengguna
+        </a>
+        <a href="#" id="nav-pengaturan" onclick="showPage('pengaturan', this)"
+            class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white">
+            <i class="fa-solid fa-gear w-5"></i> Pengaturan
+        </a>
+    </nav>
+
+    <div class="p-4 border-t border-slate-800 text-xs text-slate-400 text-center">
+        CMS v1.0 &copy; 2026
+    </div>
+</aside>
+
+<!-- ==================== MAIN CONTENT WRAPPER ==================== -->
+<div class="flex-1 flex flex-col h-screen overflow-y-auto">
+
+    <!-- ==================== 2. HEADER ==================== -->
+    <header class="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between sticky top-0 z-10">
+        <div class="flex items-center gap-4 w-1/3">
+            <div class="relative w-full">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                <input type="text" id="global-search" placeholder="Cari data..."
+                    oninput="handleGlobalSearch(this.value)"
+                    class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <button id="notif-btn" onclick="toggleNotif()" class="relative p-2 text-gray-600 hover:text-blue-600 rounded-full hover:bg-gray-100">
+                <i class="fa-solid fa-bell"></i>
+                <span id="notif-dot" class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+            </button>
+            <!-- Notification Dropdown -->
+            <div id="notif-dropdown" class="hidden absolute top-16 right-20 bg-white border border-gray-200 rounded-xl shadow-lg w-72 z-20 overflow-hidden">
+                <div class="p-4 border-b border-gray-100 flex items-center justify-between">
+                    <span class="font-semibold text-gray-800 text-sm">Notifikasi</span>
+                    <span class="badge bg-red-100 text-red-600">3 Baru</span>
+                </div>
+                <div class="divide-y divide-gray-50">
+                    <div class="p-3 hover:bg-gray-50 cursor-pointer">
+                        <p class="text-sm text-gray-700 font-medium">Artikel baru ditambahkan</p>
+                        <p class="text-xs text-gray-400 mt-0.5">2 menit yang lalu</p>
+                    </div>
+                    <div class="p-3 hover:bg-gray-50 cursor-pointer">
+                        <p class="text-sm text-gray-700 font-medium">Pengguna baru terdaftar</p>
+                        <p class="text-xs text-gray-400 mt-0.5">15 menit yang lalu</p>
+                    </div>
+                    <div class="p-3 hover:bg-gray-50 cursor-pointer">
+                        <p class="text-sm text-gray-700 font-medium">Layanan berhasil diperbarui</p>
+                        <p class="text-xs text-gray-400 mt-0.5">1 jam yang lalu</p>
+                    </div>
+                </div>
+                <div class="p-3 text-center">
+                    <a href="#" class="text-xs text-blue-600 hover:underline">Lihat semua notifikasi</a>
+                </div>
+            </div>
+            <div class="flex items-center gap-3 border-l pl-4">
+                <div class="w-9 h-9 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm">MN</div>
+                <div class="text-sm">
+                    <p class="font-semibold text-gray-800 leading-none">Muhamad Niko</p>
+                    <p class="text-xs text-gray-500 mt-1">Administrator</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== 3. MAIN CONTENT ==================== -->
+    <main class="flex-1 p-6 bg-gray-50">
+
+        <!-- ===== PAGE: DASHBOARD ===== -->
+        <div id="page-dashboard" class="page active">
+            <div class="mb-6">
+                <h1 class="text-2xl font-bold text-gray-800">Dashboard</h1>
+                <p class="text-sm text-gray-500">Selamat datang kembali, Muhamad Niko! Berikut ringkasan data hari ini.</p>
+            </div>
+
+            <!-- Stat Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                <div class="stat-card bg-white p-5 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between cursor-pointer" onclick="showPage('artikel', document.getElementById('nav-artikel'))">
+                    <div>
+                        <p class="text-xs text-gray-500 font-medium">Total Artikel</p>
+                        <p class="text-2xl font-bold text-gray-800 mt-1" id="stat-artikel">4</p>
+                        <p class="text-xs text-green-600 mt-1"><i class="fa-solid fa-arrow-up"></i> Lihat semua</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-newspaper"></i>
+                    </div>
+                </div>
+                <div class="stat-card bg-white p-5 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between cursor-pointer" onclick="showPage('layanan', document.getElementById('nav-layanan'))">
+                    <div>
+                        <p class="text-xs text-gray-500 font-medium">Layanan</p>
+                        <p class="text-2xl font-bold text-gray-800 mt-1" id="stat-layanan">3</p>
+                        <p class="text-xs text-green-600 mt-1"><i class="fa-solid fa-arrow-up"></i> Lihat semua</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-xl bg-green-50 text-green-600 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-briefcase"></i>
+                    </div>
+                </div>
+                <div class="stat-card bg-white p-5 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between cursor-pointer" onclick="showPage('galeri', document.getElementById('nav-galeri'))">
+                    <div>
+                        <p class="text-xs text-gray-500 font-medium">Galeri</p>
+                        <p class="text-2xl font-bold text-gray-800 mt-1" id="stat-galeri">4</p>
+                        <p class="text-xs text-green-600 mt-1"><i class="fa-solid fa-arrow-up"></i> Lihat semua</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-images"></i>
+                    </div>
+                </div>
+                <div class="stat-card bg-white p-5 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between cursor-pointer" onclick="showPage('pengguna', document.getElementById('nav-pengguna'))">
+                    <div>
+                        <p class="text-xs text-gray-500 font-medium">Pengguna</p>
+                        <p class="text-2xl font-bold text-gray-800 mt-1" id="stat-pengguna">3</p>
+                        <p class="text-xs text-green-600 mt-1"><i class="fa-solid fa-arrow-up"></i> Lihat semua</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+                    <h2 class="font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-clock-rotate-left text-blue-500"></i> Aktivitas Terbaru
+                    </h2>
+                    <ul id="activity-log" class="space-y-3 text-sm text-gray-600">
+                        <li class="flex items-center gap-3 border-b border-gray-50 pb-3">
+                            <span class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-xs"><i class="fa-solid fa-plus"></i></span>
+                            <div><p class="font-medium">Artikel ditambahkan</p><p class="text-xs text-gray-400">Baru saja</p></div>
+                        </li>
+                        <li class="flex items-center gap-3 border-b border-gray-50 pb-3">
+                            <span class="w-8 h-8 rounded-full bg-green-100 text-green-600 flex items-center justify-center text-xs"><i class="fa-solid fa-pen"></i></span>
+                            <div><p class="font-medium">Layanan diperbarui</p><p class="text-xs text-gray-400">5 menit lalu</p></div>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-xs"><i class="fa-solid fa-user-plus"></i></span>
+                            <div><p class="font-medium">Pengguna baru terdaftar</p><p class="text-xs text-gray-400">1 jam lalu</p></div>
+                        </li>
+                    </ul>
+                </div>
+                <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+                    <h2 class="font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-info text-blue-500"></i> Info Sistem
+                    </h2>
+                    <ul class="space-y-3 text-sm">
+                        <li class="flex items-center justify-between">
+                            <span class="text-gray-500">Versi CMS</span>
+                            <span class="font-semibold text-gray-800">v1.0.0</span>
+                        </li>
+                        <li class="flex items-center justify-between">
+                            <span class="text-gray-500">Status Server</span>
+                            <span class="badge bg-green-100 text-green-700"><i class="fa-solid fa-circle text-xs mr-1"></i> Online</span>
+                        </li>
+                        <li class="flex items-center justify-between">
+                            <span class="text-gray-500">Last Login</span>
+                            <span class="font-semibold text-gray-800">Hari ini, 08:30</span>
+                        </li>
+                        <li class="flex items-center justify-between">
+                            <span class="text-gray-500">Role</span>
+                            <span class="badge bg-blue-100 text-blue-700">Administrator</span>
+                        </li>
+                        <li class="flex items-center justify-between">
+                            <span class="text-gray-500">Total Data</span>
+                            <span class="font-semibold text-gray-800" id="stat-total">14</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== PAGE: ARTIKEL ===== -->
+        <div id="page-artikel" class="page">
+            <div class="mb-6 flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-800">Artikel / Berita</h1>
+                    <p class="text-sm text-gray-500">Kelola semua artikel dan berita perusahaan.</p>
+                </div>
+                <button onclick="openModal('artikel')" class="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition">
+                    <i class="fa-solid fa-plus"></i> Tambah Artikel
+                </button>
+            </div>
+            <!-- Filter & Search -->
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm mb-4 p-4 flex items-center gap-3">
+                <div class="relative flex-1">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                    <input type="text" id="search-artikel" placeholder="Cari artikel..." oninput="filterTable('artikel', this.value)"
+                        class="w-full pl-8 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+                </div>
+                <select id="filter-artikel-status" onchange="filterTable('artikel', document.getElementById('search-artikel').value)"
+                    class="border border-gray-200 rounded-lg text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400">
+                    <option value="">Semua Status</option>
+                    <option value="Publikasi">Publikasi</option>
+                    <option value="Draft">Draft</option>
+                </select>
+            </div>
+            <!-- Table -->
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+                <table class="w-full text-sm">
+                    <thead class="bg-gray-50 border-b border-gray-200">
+                        <tr>
+                            <th class="text-left px-5 py-3 text-xs text-gray-500 font-semibold uppercase tracking-wider w-8">#</th>
+                            <th class="text-left px-5 py-3 text-xs text-gray-500 font-semibold uppercase tracking-wider">Judul</th>
+                            <th class="text-left px-5 py-3 text-xs text-gray-500 font-semibold uppercase tracking-wider">Kategori</th>
+                            <th class="text-left px-5 py-3 text-xs text-gray-500 font-semibold uppercase tracking-wider">Status</th>
+                            <th class="text-left px-5 py-3 text-xs text-gray-500 font-semibold uppercase tracking-wider">Tanggal</th>
+                            <th class="text-left px-5 py-3 text-xs text-gray-500 font-semibold uppercase tracking-wider">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body-artikel" class="divide-y divide-gray-100"></tbody>
+                </table>
+                <div id="empty-artikel" class="hidden py-16 text-center text-gray-400 text-sm">
+                    <i class="fa-solid fa-inbox text-3xl mb-2 block"></i> Tidak ada data artikel.
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== PAGE: LAYANAN ===== -->
+        <div id="page-layanan" class="page">
+            <div class="mb-6 flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-800">Layanan</h1>
+                    <p class="text-sm text-gray-500">Kelola layanan yang ditawarkan perusahaan.</p>
+                </div>
+                <button onclick="openModal('layanan')" class="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition">
+                    <i class="fa-solid fa-plus"></i> Tambah Layanan
+                </button>
+            </div>
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm mb-4 p-4 flex items-center gap-3">
+                <div class="relative flex-1">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                    <input type="text" id="search-layanan" placeholder="Cari layanan..." oninput="filterTable('layanan', this.value)"
+                        class="w-full pl-8 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+                </div>
+            </div>
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+                <table class="w-full text-sm">
+                    <thead class="bg-gray-50 border-b border-gray-200">
+                        <tr>
+                            <th class="text-left px-5 py-3 text-xs text-gray-500 font-semibold uppercase tracking-wider w-8">#</th>
+                            <th class="text-left px-5 py-3 text-xs text-gray-500 font-semibold uppercase tracking-wider">Nama Layanan</th>
+                            <th class="text-left px-5 py-3 text-xs text-gray-500 font-semibold uppercase tracking-wider">Deskripsi</th>
+                            <th class="text-left px-5 py-3 text-xs text-gray-500 font-semibold uppercase tracking-wider">Icon</th>
+                            <th class="text-left px-5 py-3 text-xs text-gray-500 font-semibold uppercase tracking-wider">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body-layanan" class="divide-y divide-gray-100"></tbody>
+                </table>
+                <div id="empty-layanan" class="hidden py-16 text-center text-gray-400 text-sm">
+                    <i class="fa-solid fa-inbox text-3xl mb-2 block"></i> Tidak ada data layanan.
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== PAGE: GALERI ===== -->
+        <div id="page-galeri" class="page">
+            <div class="mb-6 flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-800">Galeri</h1>
+                    <p class="text-sm text-gray-500">Kelola foto dan gambar galeri perusahaan.</p>
+                </div>
+                <button onclick="openModal('galeri')" class="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition">
+                    <i class="fa-solid fa-plus"></i> Tambah Foto
+                </button>
+            </div>
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm mb-4 p-4 flex items-center gap-3">
+                <div class="relative flex-1">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                    <input type="text" id="search-galeri" placeholder="Cari galeri..." oninput="filterTable('galeri', this.value)"
+                        class="w-full pl-8 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+                </div>
+            </div>
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+                <table class="w-full text-sm">
+                    <thead class="bg-gray-50 border-b border-gray-200">
+                        <tr>
+                            <th class="text-left px-5 py-3 text-xs text-gray-500 font-semibold uppercase tracking-wider w-8">#</th>
+                            <th class="text-left px-5 py-3 text-xs text-gray-500 font-semibold uppercase tracking-wider">Judul Foto</th>
+                            <th class="text-left px-5 py-3 text-xs text-gray-500 font-semibold uppercase tracking-wider">Kategori</th>
+                            <th class="text-left px-5 py-3 text-xs text-gray-500 font-semibold uppercase tracking-wider">URL / Path</th>
+                            <th class="text-left px-5 py-3 text-xs text-gray-500 font-semibold uppercase tracking-wider">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body-galeri" class="divide-y divide-gray-100"></tbody>
+                </table>
+                <div id="empty-galeri" class="hidden py-16 text-center text-gray-400 text-sm">
+                    <i class="fa-solid fa-inbox text-3xl mb-2 block"></i> Tidak ada data galeri.
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== PAGE: PENGGUNA ===== -->
+        <div id="page-pengguna" class="page">
+            <div class="mb-6 flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-800">Pengguna</h1>
+                    <p class="text-sm text-gray-500">Kelola akun pengguna dan administrator.</p>
+                </div>
+                <button onclick="openModal('pengguna')" class="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition">
+                    <i class="fa-solid fa-user-plus"></i> Tambah Pengguna
+                </button>
+            </div>
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm mb-4 p-4 flex items-center gap-3">
+                <div class="relative flex-1">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                    <input type="text" id="search-pengguna" placeholder="Cari pengguna..." oninput="filterTable('pengguna', this.value)"
+                        class="w-full pl-8 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+                </div>
+                <select id="filter-pengguna-role" onchange="filterTable('pengguna', document.getElementById('search-pengguna').value)"
+                    class="border border-gray-200 rounded-lg text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400">
+                    <option value="">Semua Role</option>
+                    <option value="Administrator">Administrator</option>
+                    <option value="Editor">Editor</option>
+                    <option value="Viewer">Viewer</option>
+                </select>
+            </div>
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+                <table class="w-full text-sm">
+                    <thead class="bg-gray-50 border-b border-gray-200">
+                        <tr>
+                            <th class="text-left px-5 py-3 text-xs text-gray-500 font-semibold uppercase tracking-wider w-8">#</th>
+                            <th class="text-left px-5 py-3 text-xs text-gray-500 font-semibold uppercase tracking-wider">Nama</th>
+                            <th class="text-left px-5 py-3 text-xs text-gray-500 font-semibold uppercase tracking-wider">Email</th>
+                            <th class="text-left px-5 py-3 text-xs text-gray-500 font-semibold uppercase tracking-wider">Role</th>
+                            <th class="text-left px-5 py-3 text-xs text-gray-500 font-semibold uppercase tracking-wider">Status</th>
+                            <th class="text-left px-5 py-3 text-xs text-gray-500 font-semibold uppercase tracking-wider">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body-pengguna" class="divide-y divide-gray-100"></tbody>
+                </table>
+                <div id="empty-pengguna" class="hidden py-16 text-center text-gray-400 text-sm">
+                    <i class="fa-solid fa-inbox text-3xl mb-2 block"></i> Tidak ada data pengguna.
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== PAGE: PENGATURAN ===== -->
+        <div id="page-pengaturan" class="page">
+            <div class="mb-6">
+                <h1 class="text-2xl font-bold text-gray-800">Pengaturan</h1>
+                <p class="text-sm text-gray-500">Kelola konfigurasi dan profil sistem CMS.</p>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Profil Perusahaan -->
+                <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+                    <h2 class="font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-building text-blue-500"></i> Profil Perusahaan
+                    </h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 mb-1">Nama Perusahaan</label>
+                            <input type="text" value="CMS Company Profile" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 mb-1">Alamat</label>
+                            <textarea class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 resize-none" rows="2">Jl. Contoh No. 123, Jakarta</textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 mb-1">Email Kontak</label>
+                            <input type="email" value="contact@cmsprofile.id" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 mb-1">Telepon</label>
+                            <input type="text" value="+62 812 3456 7890" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+                        </div>
+                        <button onclick="showToast('Profil perusahaan berhasil disimpan!', 'success')" class="w-full py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition">
+                            <i class="fa-solid fa-floppy-disk mr-2"></i>Simpan Perubahan
+                        </button>
+                    </div>
+                </div>
+                <!-- Ganti Password -->
+                <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+                    <h2 class="font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-lock text-amber-500"></i> Ganti Password
+                    </h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 mb-1">Password Lama</label>
+                            <input type="password" placeholder="••••••••" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 mb-1">Password Baru</label>
+                            <input type="password" placeholder="••••••••" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 mb-1">Konfirmasi Password</label>
+                            <input type="password" placeholder="••••••••" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+                        </div>
+                        <button onclick="showToast('Password berhasil diperbarui!', 'success')" class="w-full py-2 bg-amber-500 text-white rounded-lg text-sm font-semibold hover:bg-amber-600 transition">
+                            <i class="fa-solid fa-key mr-2"></i>Perbarui Password
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ==================== 4. FOOTER ==================== -->
+    <footer class="bg-white border-t border-gray-200 px-6 py-4 text-center text-xs text-gray-500">
+        &copy; 2026 CMS Company Profile — Muhamad Niko Aninda Putra. All rights reserved.
+    </footer>
+
+</div>
+
+<!-- ==================== SCRIPT ==================== -->
+<script>
+// ==============================
+//  DATA STORE (in-memory)
+// ==============================
+const db = {
+    artikel: [
+        { id: 1, judul: 'Peluncuran Produk Terbaru 2026', kategori: 'Produk', status: 'Publikasi', tanggal: '2026-01-15' },
+        { id: 2, judul: 'Laporan Keuangan Q1 2026', kategori: 'Keuangan', status: 'Publikasi', tanggal: '2026-02-10' },
+        { id: 3, judul: 'Rekrutmen Karyawan Baru', kategori: 'SDM', status: 'Draft', tanggal: '2026-03-01' },
+        { id: 4, judul: 'Kemitraan Strategis 2026', kategori: 'Bisnis', status: 'Publikasi', tanggal: '2026-04-20' },
+    ],
+    layanan: [
+        { id: 1, nama: 'Konsultasi Bisnis', deskripsi: 'Layanan konsultasi strategi dan pengembangan bisnis', icon: 'fa-handshake' },
+        { id: 2, nama: 'Pengembangan Web', deskripsi: 'Pembuatan website profesional dan modern', icon: 'fa-code' },
+        { id: 3, nama: 'Desain Grafis', deskripsi: 'Layanan desain logo, banner, dan media visual', icon: 'fa-palette' },
+    ],
+    galeri: [
+        { id: 1, judul: 'Foto Kantor Utama', kategori: 'Fasilitas', url: 'assets/kantor.jpg' },
+        { id: 2, judul: 'Tim Kami 2026', kategori: 'Tim', url: 'assets/tim.jpg' },
+        { id: 3, judul: 'Workshop Q1', kategori: 'Event', url: 'assets/workshop.jpg' },
+        { id: 4, judul: 'Peluncuran Produk', kategori: 'Event', url: 'assets/launch.jpg' },
+    ],
+    pengguna: [
+        { id: 1, nama: 'Muhamad Niko', email: 'niko@cms.id', role: 'Administrator', status: 'Aktif' },
+        { id: 2, nama: 'Sari Dewi', email: 'sari@cms.id', role: 'Editor', status: 'Aktif' },
+        { id: 3, nama: 'Budi Santoso', email: 'budi@cms.id', role: 'Viewer', status: 'Nonaktif' },
+    ],
+};
+
+let nextId = { artikel: 5, layanan: 4, galeri: 5, pengguna: 4 };
+let currentModule = null;
+let editingId = null;
+let confirmCallback = null;
+
+// ==============================
+//  PAGE NAVIGATION
+// ==============================
+function showPage(page, el) {
+    event?.preventDefault();
+    // Hide all pages
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => {
+        n.classList.remove('active', 'bg-blue-600', 'text-white', 'font-medium');
+        n.classList.add('text-slate-300');
+    });
+    // Show target
+    document.getElementById('page-' + page).classList.add('active');
+    el.classList.add('active');
+    el.classList.remove('text-slate-300');
+    // Render table
+    if (page !== 'dashboard' && page !== 'pengaturan') {
+        renderTable(page);
+    }
+    if (page === 'dashboard') updateDashboardStats();
+    // Clear search
+    const s = document.getElementById('search-' + page);
+    if (s) s.value = '';
+}
+
+// ==============================
+//  RENDER TABLES
+// ==============================
+function renderTable(module, data) {
+    const rows = data ?? db[module];
+    const tbody = document.getElementById('table-body-' + module);
+    const empty = document.getElementById('empty-' + module);
+    tbody.innerHTML = '';
+    if (rows.length === 0) {
+        empty.classList.remove('hidden');
+        return;
+    }
+    empty.classList.add('hidden');
+
+    rows.forEach((item, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = buildRow(module, item, idx + 1);
+        tbody.appendChild(tr);
+    });
+}
+
+function buildRow(module, item, idx) {
+    const actions = `
+        <td class="px-5 py-3">
+            <div class="flex items-center gap-2">
+                <button onclick="openModal('${module}', ${item.id})" title="Edit"
+                    class="w-7 h-7 flex items-center justify-center rounded-md bg-amber-50 text-amber-600 hover:bg-amber-100 transition text-xs">
+                    <i class="fa-solid fa-pen"></i>
+                </button>
+                <button onclick="deleteItem('${module}', ${item.id})" title="Hapus"
+                    class="w-7 h-7 flex items-center justify-center rounded-md bg-red-50 text-red-600 hover:bg-red-100 transition text-xs">
+                    <i class="fa-solid fa-trash"></i>
+                </button>
+            </div>
+        </td>`;
+
+    if (module === 'artikel') {
+        const statusBadge = item.status === 'Publikasi'
+            ? `<span class="badge bg-green-100 text-green-700">${item.status}</span>`
+            : `<span class="badge bg-gray-100 text-gray-600">${item.status}</span>`;
+        return `
+            <td class="px-5 py-3 text-gray-400">${idx}</td>
+            <td class="px-5 py-3 font-medium text-gray-800">${item.judul}</td>
+            <td class="px-5 py-3 text-gray-500">${item.kategori}</td>
+            <td class="px-5 py-3">${statusBadge}</td>
+            <td class="px-5 py-3 text-gray-500">${item.tanggal}</td>
+            ${actions}`;
+    }
+    if (module === 'layanan') {
+        return `
+            <td class="px-5 py-3 text-gray-400">${idx}</td>
+            <td class="px-5 py-3 font-medium text-gray-800">${item.nama}</td>
+            <td class="px-5 py-3 text-gray-500 max-w-xs truncate">${item.deskripsi}</td>
+            <td class="px-5 py-3 text-blue-600"><i class="fa-solid ${item.icon}"></i></td>
+            ${actions}`;
+    }
+    if (module === 'galeri') {
+        return `
+            <td class="px-5 py-3 text-gray-400">${idx}</td>
+            <td class="px-5 py-3 font-medium text-gray-800">${item.judul}</td>
+            <td class="px-5 py-3 text-gray-500">${item.kategori}</td>
+            <td class="px-5 py-3 text-gray-400 text-xs font-mono">${item.url}</td>
+            ${actions}`;
+    }
+    if (module === 'pengguna') {
+        const roleBadge = {
+            'Administrator': 'bg-blue-100 text-blue-700',
+            'Editor': 'bg-purple-100 text-purple-700',
+            'Viewer': 'bg-gray-100 text-gray-600',
+        }[item.role] || 'bg-gray-100 text-gray-600';
+        const statusBadge = item.status === 'Aktif'
+            ? `<span class="badge bg-green-100 text-green-700"><i class="fa-solid fa-circle text-xs mr-1"></i>${item.status}</span>`
+            : `<span class="badge bg-red-100 text-red-600"><i class="fa-solid fa-circle text-xs mr-1"></i>${item.status}</span>`;
+        const avatar = item.nama.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+        return `
+            <td class="px-5 py-3 text-gray-400">${idx}</td>
+            <td class="px-5 py-3">
+                <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">${avatar}</div>
+                    <span class="font-medium text-gray-800">${item.nama}</span>
+                </div>
+            </td>
+            <td class="px-5 py-3 text-gray-500">${item.email}</td>
+            <td class="px-5 py-3"><span class="badge ${roleBadge}">${item.role}</span></td>
+            <td class="px-5 py-3">${statusBadge}</td>
+            ${actions}`;
+    }
+}
+
+// ==============================
+//  MODAL OPEN / CLOSE
+// ==============================
+const formFields = {
+    artikel: () => `
+        <div class="space-y-4">
+            <div>
+                <label class="block text-xs font-semibold text-gray-500 mb-1">Judul Artikel <span class="text-red-500">*</span></label>
+                <input id="f-judul" type="text" placeholder="Masukkan judul..." class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-500 mb-1">Kategori</label>
+                    <input id="f-kategori" type="text" placeholder="cth: Produk, SDM..." class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-500 mb-1">Status</label>
+                    <select id="f-status" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+                        <option>Publikasi</option>
+                        <option>Draft</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-gray-500 mb-1">Tanggal</label>
+                <input id="f-tanggal" type="date" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+            </div>
+        </div>`,
+    layanan: () => `
+        <div class="space-y-4">
+            <div>
+                <label class="block text-xs font-semibold text-gray-500 mb-1">Nama Layanan <span class="text-red-500">*</span></label>
+                <input id="f-nama" type="text" placeholder="Masukkan nama layanan..." class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-gray-500 mb-1">Deskripsi</label>
+                <textarea id="f-deskripsi" placeholder="Deskripsi singkat layanan..." class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 resize-none" rows="3"></textarea>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-gray-500 mb-1">Icon (FontAwesome class)</label>
+                <input id="f-icon" type="text" placeholder="cth: fa-code, fa-handshake..." class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+            </div>
+        </div>`,
+    galeri: () => `
+        <div class="space-y-4">
+            <div>
+                <label class="block text-xs font-semibold text-gray-500 mb-1">Judul Foto <span class="text-red-500">*</span></label>
+                <input id="f-judul" type="text" placeholder="Masukkan judul foto..." class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-gray-500 mb-1">Kategori</label>
+                <input id="f-kategori" type="text" placeholder="cth: Event, Fasilitas, Tim..." class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-gray-500 mb-1">URL / Path File</label>
+                <input id="f-url" type="text" placeholder="assets/foto.jpg" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+            </div>
+        </div>`,
+    pengguna: () => `
+        <div class="space-y-4">
+            <div>
+                <label class="block text-xs font-semibold text-gray-500 mb-1">Nama Lengkap <span class="text-red-500">*</span></label>
+                <input id="f-nama" type="text" placeholder="Masukkan nama lengkap..." class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-gray-500 mb-1">Email <span class="text-red-500">*</span></label>
+                <input id="f-email" type="email" placeholder="email@contoh.com" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-500 mb-1">Role</label>
+                    <select id="f-role" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+                        <option>Administrator</option>
+                        <option>Editor</option>
+                        <option>Viewer</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-500 mb-1">Status</label>
+                    <select id="f-status" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+                        <option>Aktif</option>
+                        <option>Nonaktif</option>
+                    </select>
+                </div>
+            </div>
+        </div>`,
+};
+
+function openModal(module, id = null) {
+    currentModule = module;
+    editingId = id;
+    document.getElementById('modal-title').textContent = id ? 'Edit Data' : 'Tambah Data';
+    document.getElementById('modal-body').innerHTML = formFields[module]();
+
+    if (id !== null) {
+        const item = db[module].find(r => r.id === id);
+        if (item) fillForm(module, item);
+    } else {
+        // Default date for artikel
+        if (module === 'artikel') {
+            document.getElementById('f-tanggal').value = new Date().toISOString().split('T')[0];
+        }
+    }
+    document.getElementById('modal-overlay').classList.add('open');
+}
+
+function fillForm(module, item) {
+    if (module === 'artikel') {
+        document.getElementById('f-judul').value = item.judul;
+        document.getElementById('f-kategori').value = item.kategori;
+        document.getElementById('f-status').value = item.status;
+        document.getElementById('f-tanggal').value = item.tanggal;
+    } else if (module === 'layanan') {
+        document.getElementById('f-nama').value = item.nama;
+        document.getElementById('f-deskripsi').value = item.deskripsi;
+        document.getElementById('f-icon').value = item.icon;
+    } else if (module === 'galeri') {
+        document.getElementById('f-judul').value = item.judul;
+        document.getElementById('f-kategori').value = item.kategori;
+        document.getElementById('f-url').value = item.url;
+    } else if (module === 'pengguna') {
+        document.getElementById('f-nama').value = item.nama;
+        document.getElementById('f-email').value = item.email;
+        document.getElementById('f-role').value = item.role;
+        document.getElementById('f-status').value = item.status;
+    }
+}
+
+function closeModal() {
+    document.getElementById('modal-overlay').classList.remove('open');
+    currentModule = null;
+    editingId = null;
+}
+
+// ==============================
+//  SAVE / CREATE / UPDATE
+// ==============================
+function saveModalData() {
+    const module = currentModule;
+    let newData = {};
+
+    if (module === 'artikel') {
+        const judul = document.getElementById('f-judul').value.trim();
+        if (!judul) { showToast('Judul artikel wajib diisi!', 'error'); return; }
+        newData = {
+            judul,
+            kategori: document.getElementById('f-kategori').value.trim() || 'Umum',
+            status: document.getElementById('f-status').value,
+            tanggal: document.getElementById('f-tanggal').value || new Date().toISOString().split('T')[0],
+        };
+    } else if (module === 'layanan') {
+        const nama = document.getElementById('f-nama').value.trim();
+        if (!nama) { showToast('Nama layanan wajib diisi!', 'error'); return; }
+        newData = {
+            nama,
+            deskripsi: document.getElementById('f-deskripsi').value.trim() || '-',
+            icon: document.getElementById('f-icon').value.trim() || 'fa-star',
+        };
+    } else if (module === 'galeri') {
+        const judul = document.getElementById('f-judul').value.trim();
+        if (!judul) { showToast('Judul foto wajib diisi!', 'error'); return; }
+        newData = {
+            judul,
+            kategori: document.getElementById('f-kategori').value.trim() || 'Umum',
+            url: document.getElementById('f-url').value.trim() || 'assets/foto.jpg',
+        };
+    } else if (module === 'pengguna') {
+        const nama = document.getElementById('f-nama').value.trim();
+        const email = document.getElementById('f-email').value.trim();
+        if (!nama || !email) { showToast('Nama dan email wajib diisi!', 'error'); return; }
+        newData = {
+            nama,
+            email,
+            role: document.getElementById('f-role').value,
+            status: document.getElementById('f-status').value,
+        };
+    }
+
+    if (editingId !== null) {
+        // UPDATE
+        const idx = db[module].findIndex(r => r.id === editingId);
+        db[module][idx] = { ...db[module][idx], ...newData };
+        showToast('Data berhasil diperbarui!', 'success');
+        addActivity(`Data ${module} diperbarui`);
+    } else {
+        // CREATE
+        const id = nextId[module]++;
+        db[module].push({ id, ...newData });
+        showToast('Data berhasil ditambahkan!', 'success');
+        addActivity(`Data ${module} ditambahkan`);
+    }
+
+    closeModal();
+    renderTable(module);
+    updateDashboardStats();
+}
+
+// ==============================
+//  DELETE
+// ==============================
+function deleteItem(module, id) {
+    showConfirm(`Apakah kamu yakin ingin menghapus data ini dari ${module}? Tindakan ini tidak dapat dibatalkan.`, () => {
+        db[module] = db[module].filter(r => r.id !== id);
+        renderTable(module);
+        updateDashboardStats();
+        showToast('Data berhasil dihapus.', 'info');
+        addActivity(`Data ${module} dihapus`);
+    });
+}
+
+// ==============================
+//  SEARCH & FILTER
+// ==============================
+function filterTable(module, query) {
+    query = query.toLowerCase();
+    let filtered = db[module].filter(item => {
+        const matchText = Object.values(item).some(v => String(v).toLowerCase().includes(query));
+        // Extra filter by dropdown
+        let matchFilter = true;
+        if (module === 'artikel') {
+            const statusFilter = document.getElementById('filter-artikel-status')?.value;
+            if (statusFilter) matchFilter = item.status === statusFilter;
+        }
+        if (module === 'pengguna') {
+            const roleFilter = document.getElementById('filter-pengguna-role')?.value;
+            if (roleFilter) matchFilter = item.role === roleFilter;
+        }
+        return matchText && matchFilter;
+    });
+    renderTable(module, filtered);
+}
+
+function handleGlobalSearch(value) {
+    // Find which page is active
+    const active = document.querySelector('.page.active');
+    if (!active) return;
+    const page = active.id.replace('page-', '');
+    if (['dashboard', 'pengaturan'].includes(page)) return;
+    const searchEl = document.getElementById('search-' + page);
+    if (searchEl) {
+        searchEl.value = value;
+        filterTable(page, value);
+    }
+}
+
+// ==============================
+//  DASHBOARD STATS
+// ==============================
+function updateDashboardStats() {
+    document.getElementById('stat-artikel').textContent = db.artikel.length;
+    document.getElementById('stat-layanan').textContent = db.layanan.length;
+    document.getElementById('stat-galeri').textContent = db.galeri.length;
+    document.getElementById('stat-pengguna').textContent = db.pengguna.length;
+    const total = db.artikel.length + db.layanan.length + db.galeri.length + db.pengguna.length;
+    document.getElementById('stat-total').textContent = total;
+}
+
+// ==============================
+//  ACTIVITY LOG
+// ==============================
+function addActivity(msg) {
+    const log = document.getElementById('activity-log');
+    const li = document.createElement('li');
+    li.className = 'flex items-center gap-3 border-b border-gray-50 pb-3';
+    li.innerHTML = `
+        <span class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-xs">
+            <i class="fa-solid fa-bolt"></i>
+        </span>
+        <div><p class="font-medium">${msg}</p><p class="text-xs text-gray-400">Baru saja</p></div>`;
+    log.prepend(li);
+}
+
+// ==============================
+//  TOAST NOTIFICATION
+// ==============================
+function showToast(message, type = 'info') {
+    const icons = { success: 'fa-circle-check', error: 'fa-circle-xmark', info: 'fa-circle-info', warning: 'fa-triangle-exclamation' };
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.innerHTML = `<i class="fa-solid ${icons[type]}"></i> ${message}`;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 3500);
+}
+
+// ==============================
+//  CONFIRM DIALOG
+// ==============================
+function showConfirm(msg, cb) {
+    document.getElementById('confirm-message').textContent = msg;
+    confirmCallback = cb;
+    document.getElementById('confirm-overlay').classList.add('open');
+}
+function closeConfirm() {
+    document.getElementById('confirm-overlay').classList.remove('open');
+    confirmCallback = null;
+}
+document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+    if (confirmCallback) confirmCallback();
+    closeConfirm();
+});
+
+// ==============================
+//  NOTIFICATION DROPDOWN
+// ==============================
+function toggleNotif() {
+    const d = document.getElementById('notif-dropdown');
+    d.classList.toggle('hidden');
+    document.getElementById('notif-dot').classList.add('hidden');
+}
+document.addEventListener('click', (e) => {
+    const btn = document.getElementById('notif-btn');
+    const drop = document.getElementById('notif-dropdown');
+    if (!btn.contains(e.target) && !drop.contains(e.target)) {
+        drop.classList.add('hidden');
+    }
+});
+
+// Close modal on overlay click
+document.getElementById('modal-overlay').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+});
+document.getElementById('confirm-overlay').addEventListener('click', function(e) {
+    if (e.target === this) closeConfirm();
+});
+
+// ==============================
+//  INIT
+// ==============================
+updateDashboardStats();
+</script>
+
+</body>
+</html>

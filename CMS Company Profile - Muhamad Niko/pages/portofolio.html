@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kelola Portofolio Proyek — PT. WAHANA ADYA CMS</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              50 : '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              500: '#005088',
+              600: '#004373',
+              700: '#00355b',
+              800: '#002845',
+              900: '#001a2e',
+            },
+            accent: {
+              DEFAULT: '#11CAA0',
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#11CAA0',
+              600: '#0ea784',
+            },
+            surface: '#f8fafc',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ── Custom Scrollbar ── */
+    ::-webkit-scrollbar           { width:5px; height:5px; }
+    ::-webkit-scrollbar-track     { background:#f1f5f9; }
+    ::-webkit-scrollbar-thumb     { background:#cbd5e1; border-radius:9999px; }
+    ::-webkit-scrollbar-thumb:hover{ background:#94a3b8; }
+
+    /* ── Sidebar ── */
+    #sidebar {
+      width: 220px;
+      transition: width .25s cubic-bezier(.4,0,.2,1);
+    }
+    #sidebar.sidebar-collapsed { width: 68px; }
+    #sidebar.sidebar-collapsed .nav-label,
+    #sidebar.sidebar-collapsed .brand-full,
+    #sidebar.sidebar-collapsed .search-bar,
+    #sidebar.sidebar-collapsed #sidebar-bottom { display:none; }
+    #sidebar.sidebar-collapsed .brand-icon { margin:auto; }
+
+    /* ── Animations ── */
+    .fade-in { animation: fadeIn .3s ease both; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+
+    /* ── Modal Overlay ── */
+    .modal-backdrop {
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+    }
+
+    /* ── Toast ── */
+    #toast {
+      position:fixed; bottom:24px; right:24px; z-index:9999;
+      display:flex; align-items:center; gap:10px;
+      padding:12px 20px; border-radius:14px; color:#fff;
+      font-size:.85rem; font-weight:500; min-width:260px;
+      box-shadow:0 12px 30px rgba(0,0,0,.18);
+      transform:translateX(130%); transition:transform .3s ease;
+    }
+    #toast.show { transform:translateX(0); }
+    #toast.success { background:#16a34a; }
+    #toast.info    { background:#005088; }
+    #toast.warning { background:#d97706; }
+    #toast.danger  { background:#dc2626; }
+
+    /* Project card hover */
+    .project-card { transition: all .2s ease; }
+    .project-card:hover { transform: translateY(-3px); box-shadow: 0 10px 25px -5px rgba(0,0,0,.08); }
+  </style>
+</head>
+
+<body class="bg-surface font-sans antialiased h-full flex overflow-hidden text-slate-700">
+
+<!-- ══════════════════════════════════════════════
+     TOAST NOTIFICATION
+════════════════════════════════════════════════ -->
+<div id="toast"><i id="toast-icon" class="fa-solid fa-circle-check"></i><span id="toast-msg"></span></div>
+
+<!-- ══════════════════════════════════════════════
+     MODAL TAMBAH / EDIT PROYEK
+════════════════════════════════════════════════ -->
+<div id="project-modal" class="hidden fixed inset-0 z-50 overflow-y-auto modal-backdrop flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden fade-in border border-slate-100">
+    <!-- Header Modal -->
+    <div class="px-6 py-4 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center text-base">
+          <i id="modal-icon" class="fa-solid fa-folder-plus"></i>
+        </div>
+        <div>
+          <h2 id="modal-title" class="text-base font-bold text-slate-800">Tambah Proyek Baru</h2>
+          <p class="text-xs text-slate-400">Isi data formulir portofolio konsultansi teknik</p>
+        </div>
+      </div>
+      <button onclick="closeModal()" class="w-8 h-8 rounded-lg hover:bg-slate-200 text-slate-400 hover:text-slate-600 flex items-center justify-center transition">
+        <i class="fa-solid fa-xmark text-sm"></i>
+      </button>
+    </div>
+
+    <!-- Form Body -->
+    <form id="project-form" onsubmit="handleFormSubmit(event)" class="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+      <input type="hidden" id="form-id" />
+
+      <!-- Nama Proyek -->
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Proyek <span class="text-rose-500">*</span></label>
+        <input type="text" id="form-nama" required placeholder="Contoh: DED Bendungan Meninting"
+          class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 transition" />
+      </div>
+
+      <!-- Grid 2 Kolom: Pemberi Kerja & Nilai Kontrak -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Pemberi Kerja (Owner) <span class="text-rose-500">*</span></label>
+          <input type="text" id="form-pemberiKerja" required placeholder="Contoh: BWS Nusa Tenggara I"
+            class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 transition" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nilai Kontrak (Rupiah) <span class="text-rose-500">*</span></label>
+          <input type="number" id="form-nilaiKontrak" required placeholder="Contoh: 3500000000" min="0" step="1000000"
+            class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 transition" />
+          <span id="form-preview-nilai" class="text-[11px] text-brand-600 font-medium mt-1 block"></span>
+        </div>
+      </div>
+
+      <!-- Grid 3 Kolom: Kategori, Sub-Kategori, Tahun -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori <span class="text-rose-500">*</span></label>
+          <select id="form-kategori" required onchange="handleKategoriChange()"
+            class="w-full text-xs px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 bg-white transition">
+            <option value="DED">DED (Detailed Design)</option>
+            <option value="SUPERVISI">Supervisi Konstruksi</option>
+            <option value="SURVEY">Survey / SID / Geoteknik</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Sub Kategori</label>
+          <input type="text" id="form-subKategori" placeholder="Bendungan / Irigasi / Topografi"
+            class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 transition" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Tahun Anggaran <span class="text-rose-500">*</span></label>
+          <input type="number" id="form-tahun" required min="1977" max="2030" value="2024"
+            class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 transition" />
+        </div>
+      </div>
+
+      <!-- Grid 3 Kolom: Lokasi, Durasi, Status -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Lokasi Provinsi / Wilayah</label>
+          <input type="text" id="form-lokasi" placeholder="Contoh: Jawa Barat"
+            class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 transition" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Durasi (Bulan)</label>
+          <input type="number" id="form-durasi" min="1" max="60" value="8"
+            class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 transition" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Status Proyek <span class="text-rose-500">*</span></label>
+          <select id="form-status" required
+            class="w-full text-xs px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 bg-white transition">
+            <option value="Berjalan">Berjalan (On Progress)</option>
+            <option value="Selesai">Selesai (Completed)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Deskripsi Lingkup Proyek -->
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Lingkup &amp; Deskripsi Pekerjaan</label>
+        <textarea id="form-deskripsi" rows="3" placeholder="Jelaskan ringkasan teknis proyek, output, atau metode..."
+          class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 transition resize-none"></textarea>
+      </div>
+
+      <!-- URL Foto / Path -->
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">URL Path Gambar / Foto Dokumentasi</label>
+        <div class="flex gap-2">
+          <input type="text" id="form-gambar" placeholder="assets/images/projects/bendungan.jpg"
+            class="flex-1 text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 transition" />
+          <button type="button" onclick="setDefaultSampleImage()"
+            class="px-3 py-2 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-medium transition shrink-0">
+            Contoh Default
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-2.5">
+        <button type="button" onclick="closeModal()"
+          class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
+          Batal
+        </button>
+        <button type="submit" id="form-submit-btn"
+          class="px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold shadow-sm transition flex items-center gap-2">
+          <i class="fa-solid fa-floppy-disk"></i> Simpan Proyek
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     MODAL DETAIL / PREVIEW PROYEK
+════════════════════════════════════════════════ -->
+<div id="detail-modal" class="hidden fixed inset-0 z-50 overflow-y-auto modal-backdrop flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl overflow-hidden fade-in border border-slate-100">
+    <div class="relative h-44 bg-slate-800 overflow-hidden flex items-center justify-center">
+      <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent z-10"></div>
+      <img id="detail-img" src="" alt="Proyek" class="w-full h-full object-cover opacity-60"
+           onerror="this.src='https://images.unsplash.com/photo-1541888946425-d0fbb18615f8?w=800&auto=format&fit=crop&q=80'" />
+      <button onclick="closeDetailModal()" class="absolute top-4 right-4 z-20 w-8 h-8 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center transition">
+        <i class="fa-solid fa-xmark text-sm"></i>
+      </button>
+      <div class="absolute bottom-4 left-5 z-20">
+        <span id="detail-badge-kat" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase"></span>
+        <h2 id="detail-nama" class="text-base font-extrabold text-white mt-1"></h2>
+      </div>
+    </div>
+    <div class="p-6 space-y-4 text-xs">
+      <div class="grid grid-cols-2 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-100">
+        <div>
+          <p class="text-slate-400 font-medium">Pemberi Kerja</p>
+          <p id="detail-pemberi" class="text-slate-800 font-bold mt-0.5"></p>
+        </div>
+        <div>
+          <p class="text-slate-400 font-medium">Nilai Kontrak</p>
+          <p id="detail-nilai" class="text-brand-600 font-extrabold text-sm mt-0.5"></p>
+        </div>
+        <div>
+          <p class="text-slate-400 font-medium">Tahun &amp; Durasi</p>
+          <p id="detail-tahun" class="text-slate-800 font-bold mt-0.5"></p>
+        </div>
+        <div>
+          <p class="text-slate-400 font-medium">Status &amp; Lokasi</p>
+          <p id="detail-status" class="mt-0.5 font-bold"></p>
+        </div>
+      </div>
+      <div>
+        <p class="text-slate-500 font-bold mb-1">Deskripsi &amp; Lingkup Proyek:</p>
+        <p id="detail-deskripsi" class="text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100"></p>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="detail-edit-btn" class="px-4 py-2 bg-amber-50 text-amber-700 hover:bg-amber-100 rounded-xl font-semibold transition flex items-center gap-1.5">
+          <i class="fa-solid fa-pen"></i> Edit Data
+        </button>
+        <button onclick="closeDetailModal()" class="px-4 py-2 bg-slate-100 text-slate-700 hover:bg-slate-200 rounded-xl font-semibold transition">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     LEFT NAVIGATION DRAWER
+════════════════════════════════════════════════ -->
+<aside id="sidebar"
+  class="h-screen bg-white border-r border-slate-200 flex flex-col shrink-0 shadow-sm z-30 select-none overflow-hidden">
+
+  <!-- Brand -->
+  <div class="flex items-center gap-2.5 px-4 py-4 border-b border-slate-100">
+    <div class="brand-icon w-8 h-8 rounded-lg bg-brand-500 flex items-center justify-center shrink-0">
+      <img src="../Assets/img/Wahana Adya Monogram Logo.svg" alt="W" class="w-5 h-5 invert brightness-0"
+           onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+      <span class="text-white font-black text-sm leading-none hidden">W</span>
+    </div>
+    <div class="brand-full min-w-0">
+      <p class="text-xs font-extrabold text-slate-800 leading-tight tracking-wide uppercase">Wahana Adya</p>
+      <p class="text-[10px] text-slate-400 font-medium truncate">CMS Person / Consultant</p>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="search-bar px-3 pt-3 pb-1">
+    <div class="relative">
+      <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+      <input id="sidebar-search" type="text" placeholder="Cari sesuatu..."
+        class="w-full pl-7 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg
+               focus:outline-none focus:ring-2 focus:ring-brand-500 transition" />
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="flex-1 px-2 py-2 space-y-0.5 overflow-y-auto">
+    <a href="dashboard.html" data-page="dashboard"
+      class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-medium">
+      <i class="fa-solid fa-chart-pie w-4 shrink-0 text-center"></i>
+      <span class="nav-label">Dashboard</span>
+    </a>
+    <a href="landing.html" data-page="landing"
+      class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-medium">
+      <i class="fa-solid fa-house w-4 shrink-0 text-center"></i>
+      <span class="nav-label">Landing Page</span>
+    </a>
+    <a href="about.html" data-page="about"
+      class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-medium">
+      <i class="fa-solid fa-circle-info w-4 shrink-0 text-center"></i>
+      <span class="nav-label">About Us</span>
+    </a>
+    <a href="services.html" data-page="services"
+      class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-medium">
+      <i class="fa-solid fa-briefcase w-4 shrink-0 text-center"></i>
+      <span class="nav-label">Services</span>
+    </a>
+    <a href="portfolio.html" data-page="portfolio"
+      class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl bg-brand-500 text-white font-semibold text-sm">
+      <i class="fa-solid fa-layer-group w-4 shrink-0 text-center"></i>
+      <span class="nav-label">Portfolio</span>
+    </a>
+
+    <!-- Divider -->
+    <div class="my-2 border-t border-slate-100"></div>
+
+    <a href="messages.html" data-page="messages"
+      class="nav-link relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-medium">
+      <i class="fa-solid fa-envelope w-4 shrink-0 text-center"></i>
+      <span class="nav-label">Messages</span>
+      <span class="nav-label ml-auto bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5 py-px">5</span>
+    </a>
+    <a href="settings.html" data-page="settings"
+      class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-medium">
+      <i class="fa-solid fa-gear w-4 shrink-0 text-center"></i>
+      <span class="nav-label">Settings</span>
+    </a>
+  </nav>
+
+  <!-- Sidebar Bottom -->
+  <div id="sidebar-bottom" class="px-3 py-3 border-t border-slate-100 text-[10px] text-slate-400 space-y-0.5">
+    <div class="flex items-center gap-1.5">
+      <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+      <span>Status Online &bull; Latency 24ms</span>
+    </div>
+    <p class="text-slate-300">192.168.1.100:8080/cms</p>
+  </div>
+</aside>
+
+<!-- ══════════════════════════════════════════════
+     MAIN WRAPPER
+════════════════════════════════════════════════ -->
+<div class="flex-1 flex flex-col h-screen overflow-hidden">
+
+  <!-- ── TOP APP BAR ── -->
+  <header class="bg-white border-b border-slate-200 px-5 h-14 flex items-center justify-between shrink-0 z-20 shadow-sm">
+    <div class="flex items-center gap-3">
+      <button id="sidebar-toggle" aria-label="Toggle sidebar"
+        class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 transition">
+        <i class="fa-solid fa-angles-left text-sm"></i>
+      </button>
+      <div class="flex items-center gap-1.5 text-xs text-slate-400">
+        <a href="dashboard.html" class="hover:text-slate-600">CMS Panel</a>
+        <i class="fa-solid fa-chevron-right text-[9px]"></i>
+        <span class="text-slate-700 font-semibold">Kelola Portofolio</span>
+      </div>
+    </div>
+
+    <!-- Center: Global Filter / Quick Search -->
+    <div class="hidden md:flex items-center gap-2 flex-1 max-w-sm mx-6">
+      <div class="relative w-full">
+        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+        <input type="text" id="top-search-input" oninput="handleSearch(this.value)" placeholder="Cari nama proyek, klien, lokasi..."
+          class="w-full pl-8 pr-4 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl
+                 focus:outline-none focus:ring-2 focus:ring-brand-500 transition" />
+      </div>
+    </div>
+
+    <!-- Right Controls -->
+    <div class="flex items-center gap-3">
+      <!-- Extended FAB: Tambah Proyek -->
+      <button onclick="openCreateModal()"
+        class="flex items-center gap-2 px-3.5 py-1.5 bg-brand-500 hover:bg-brand-600 text-white rounded-xl text-xs font-semibold shadow-sm transition">
+        <i class="fa-solid fa-plus text-xs"></i>
+        <span class="hidden sm:inline">Tambah Proyek</span>
+      </button>
+
+      <!-- Profile -->
+      <div class="flex items-center gap-2 border-l border-slate-200 pl-3">
+        <div class="w-8 h-8 rounded-full bg-brand-500 flex items-center justify-center text-white text-xs font-extrabold shrink-0">MN</div>
+        <div class="hidden md:block text-left">
+          <p class="text-xs font-semibold text-slate-800 leading-tight">Muhamad Niko</p>
+          <p class="text-[10px] text-slate-400">Administrator</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── MAIN CONTENT ── -->
+  <main class="flex-1 overflow-y-auto p-5 space-y-5 bg-surface">
+
+    <!-- Page Title & Overview Stats -->
+    <div class="fade-in flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <h1 class="text-xl font-extrabold text-slate-900 flex items-center gap-2">
+          <span>Portofolio &amp; Pengalaman Rekayasa</span>
+          <span id="badge-total-proyek" class="text-xs bg-brand-50 text-brand-700 px-2 py-0.5 rounded-full font-bold">15 Proyek</span>
+        </h1>
+        <p class="text-xs text-slate-500 mt-0.5">
+          Kelola database proyek konsultansi teknik PT. WAHANA ADYA (DED Bendungan, Supervisi Irigasi, Survey Geoteknik).
+        </p>
+      </div>
+
+      <!-- Quick Metrics Pill -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="bg-white border border-slate-200 rounded-xl px-3 py-2 shadow-sm text-left">
+          <p class="text-[10px] text-slate-400 font-semibold uppercase">Total Nilai Kontrak</p>
+          <p id="total-nilai-text" class="text-xs font-extrabold text-slate-800">Rp 0</p>
+        </div>
+        <button onclick="exportToCSV()" title="Export CSV"
+          class="p-2.5 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl text-slate-600 shadow-sm text-xs transition">
+          <i class="fa-solid fa-file-excel text-emerald-600"></i>
+        </button>
+        <button onclick="resetDataConfirmation()" title="Reset ke Dummy Asli"
+          class="p-2.5 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl text-slate-600 shadow-sm text-xs transition">
+          <i class="fa-solid fa-arrows-rotate text-brand-500"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Filter & Toolbar Bar -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm fade-in">
+      <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+        <!-- Filter Tabs Kategori -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0" id="filter-kategori-tabs">
+          <button onclick="setKategoriFilter('')" id="tab-kat-all"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand-500 text-white transition whitespace-nowrap">
+            Semua (15)
+          </button>
+          <button onclick="setKategoriFilter('DED')" id="tab-kat-ded"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition whitespace-nowrap">
+            🌊 DED Bendungan
+          </button>
+          <button onclick="setKategoriFilter('SUPERVISI')" id="tab-kat-supervisi"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition whitespace-nowrap">
+            🏗️ Supervisi Irigasi
+          </button>
+          <button onclick="setKategoriFilter('SURVEY')" id="tab-kat-survey"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition whitespace-nowrap">
+            🗺️ Survey / Geoteknik
+          </button>
+        </div>
+
+        <!-- Filter Dropdowns & View Switcher -->
+        <div class="flex items-center gap-2">
+          <!-- Status Dropdown -->
+          <select id="filter-status-select" onchange="applyFilters()"
+            class="text-xs border border-slate-200 rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50">
+            <option value="">Semua Status</option>
+            <option value="Berjalan">Sedang Berjalan</option>
+            <option value="Selesai">Selesai</option>
+          </select>
+
+          <!-- Tahun Dropdown -->
+          <select id="filter-tahun-select" onchange="applyFilters()"
+            class="text-xs border border-slate-200 rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50">
+            <option value="">Semua Tahun</option>
+            <option value="2024">2024</option>
+            <option value="2023">2023</option>
+            <option value="2022">2022</option>
+            <option value="2021">2021</option>
+          </select>
+
+          <!-- Switch View (Grid / Table) -->
+          <div class="flex items-center bg-slate-100 p-0.5 rounded-xl border border-slate-200">
+            <button id="view-table-btn" onclick="switchView('table')" title="Tampilan Tabel"
+              class="w-7 h-7 rounded-lg bg-white shadow-xs text-brand-600 flex items-center justify-center text-xs transition">
+              <i class="fa-solid fa-table-list"></i>
+            </button>
+            <button id="view-grid-btn" onclick="switchView('grid')" title="Tampilan Kartu"
+              class="w-7 h-7 rounded-lg text-slate-500 hover:text-slate-800 flex items-center justify-center text-xs transition">
+              <i class="fa-solid fa-grip"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ VIEW 1: TABLE VIEW ═══ -->
+    <div id="table-container" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden fade-in">
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs">
+          <thead class="bg-slate-50 border-b border-slate-100">
+            <tr>
+              <th class="text-left px-5 py-3 text-slate-500 font-semibold uppercase tracking-wider w-12">#</th>
+              <th class="text-left px-4 py-3 text-slate-500 font-semibold uppercase tracking-wider">Nama Proyek</th>
+              <th class="text-left px-4 py-3 text-slate-500 font-semibold uppercase tracking-wider">Pemberi Kerja</th>
+              <th class="text-left px-4 py-3 text-slate-500 font-semibold uppercase tracking-wider">Kategori</th>
+              <th class="text-left px-4 py-3 text-slate-500 font-semibold uppercase tracking-wider">Nilai Kontrak</th>
+              <th class="text-left px-4 py-3 text-slate-500 font-semibold uppercase tracking-wider">Tahun</th>
+              <th class="text-left px-4 py-3 text-slate-500 font-semibold uppercase tracking-wider">Status</th>
+              <th class="text-center px-4 py-3 text-slate-500 font-semibold uppercase tracking-wider w-28">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="projects-table-body" class="divide-y divide-slate-50">
+            <!-- Injected by JavaScript -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Empty State -->
+      <div id="table-empty" class="hidden py-16 text-center text-slate-400 text-xs">
+        <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-3 text-slate-400 text-lg">
+          <i class="fa-solid fa-folder-open"></i>
+        </div>
+        <p class="font-semibold text-slate-700">Tidak ada proyek yang sesuai kriteria pencarian</p>
+        <p class="text-slate-400 mt-1">Coba sesuaikan kata kunci atau reset filter kategori</p>
+      </div>
+
+      <div class="px-5 py-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+        <span id="table-record-info">Menampilkan proyek</span>
+        <div class="flex items-center gap-1">
+          <span class="text-[11px] text-slate-400">PT. Wahana Adya Portfolio Database</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ VIEW 2: GRID CARDS VIEW ═══ -->
+    <div id="grid-container" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 fade-in">
+      <!-- Injected by JavaScript -->
+    </div>
+
+  </main>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SCRIPTS
+════════════════════════════════════════════════ -->
+<script src="../Assets/js/mock-data.js"></script>
+<script src="../Assets/js/main.js"></script>
+
+<script>
+'use strict';
+
+let currentFilter = {
+  kategori: '',
+  status: '',
+  tahun: '',
+  q: '',
+};
+
+let currentViewMode = 'table'; // 'table' or 'grid'
+
+// ─── TOAST NOTIFICATION ───
+function showToast(msg, type = 'info') {
+  const t    = document.getElementById('toast');
+  const icon = document.getElementById('toast-icon');
+  const text = document.getElementById('toast-msg');
+  const icons = {
+    success: 'fa-circle-check',
+    info   : 'fa-circle-info',
+    warning: 'fa-triangle-exclamation',
+    danger : 'fa-circle-xmark',
+  };
+  icon.className = `fa-solid ${icons[type] || 'fa-circle-info'}`;
+  text.textContent = msg;
+  t.className = `show ${type}`;
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ─── VIEW SWITCHER ───
+function switchView(mode) {
+  currentViewMode = mode;
+  const tableContainer = document.getElementById('table-container');
+  const gridContainer  = document.getElementById('grid-container');
+  const tableBtn       = document.getElementById('view-table-btn');
+  const gridBtn        = document.getElementById('view-grid-btn');
+
+  if (mode === 'table') {
+    tableContainer.classList.remove('hidden');
+    gridContainer.classList.add('hidden');
+    tableBtn.className = 'w-7 h-7 rounded-lg bg-white shadow-xs text-brand-600 flex items-center justify-center text-xs transition';
+    gridBtn.className  = 'w-7 h-7 rounded-lg text-slate-500 hover:text-slate-800 flex items-center justify-center text-xs transition';
+  } else {
+    tableContainer.classList.add('hidden');
+    gridContainer.classList.remove('hidden');
+    gridBtn.className  = 'w-7 h-7 rounded-lg bg-white shadow-xs text-brand-600 flex items-center justify-center text-xs transition';
+    tableBtn.className = 'w-7 h-7 rounded-lg text-slate-500 hover:text-slate-800 flex items-center justify-center text-xs transition';
+  }
+}
+
+// ─── FILTER LOGIC ───
+function setKategoriFilter(kat) {
+  currentFilter.kategori = kat;
+  // Update UI buttons
+  const tabs = {
+    ''         : 'tab-kat-all',
+    'DED'      : 'tab-kat-ded',
+    'SUPERVISI': 'tab-kat-supervisi',
+    'SURVEY'   : 'tab-kat-survey',
+  };
+  Object.keys(tabs).forEach(k => {
+    const btn = document.getElementById(tabs[k]);
+    if (!btn) return;
+    if (k === kat) {
+      btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand-500 text-white transition whitespace-nowrap';
+    } else {
+      btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition whitespace-nowrap';
+    }
+  });
+  renderAllViews();
+}
+
+function handleSearch(val) {
+  currentFilter.q = val;
+  renderAllViews();
+}
+
+function applyFilters() {
+  currentFilter.status = document.getElementById('filter-status-select').value;
+  currentFilter.tahun  = document.getElementById('filter-tahun-select').value;
+  renderAllViews();
+}
+
+// ─── RENDER ENGINE ───
+function renderAllViews() {
+  const projects = getProjects(currentFilter);
+  renderTableView(projects);
+  renderGridView(projects);
+  updateMetrics(projects);
+}
+
+function renderTableView(projects) {
+  const tbody = document.getElementById('projects-table-body');
+  const empty = document.getElementById('table-empty');
+  const info  = document.getElementById('table-record-info');
+
+  tbody.innerHTML = '';
+  if (projects.length === 0) {
+    empty.classList.remove('hidden');
+    info.textContent = 'Tidak ada data proyek';
+    return;
+  }
+  empty.classList.add('hidden');
+  info.textContent = `Menampilkan ${projects.length} proyek`;
+
+  tbody.innerHTML = projects.map((p, idx) => `
+    <tr class="hover:bg-slate-50 transition">
+      <td class="px-5 py-3 text-slate-400 font-medium">${String(idx + 1).padStart(2, '0')}</td>
+      <td class="px-4 py-3">
+        <p class="font-bold text-slate-800 hover:text-brand-600 cursor-pointer transition line-clamp-1"
+           onclick="openDetailModal('${p.id}')">${p.nama}</p>
+        <div class="flex items-center gap-1.5 text-[10px] text-slate-400 mt-0.5">
+          <span><i class="fa-solid fa-location-dot text-rose-500 mr-0.5"></i>${p.lokasi || 'Indonesia'}</span>
+          <span>&bull;</span>
+          <span>${p.subKategori || '-'}</span>
+        </div>
+      </td>
+      <td class="px-4 py-3 text-slate-600 font-medium">${p.pemberiKerja}</td>
+      <td class="px-4 py-3">
+        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${getCategoryBadgeClass(p.kategori)}">
+          ${p.kategori}
+        </span>
+      </td>
+      <td class="px-4 py-3 font-semibold text-slate-800 whitespace-nowrap">${formatRupiah(p.nilaiKontrak)}</td>
+      <td class="px-4 py-3 text-slate-600 font-medium">${p.tahun}</td>
+      <td class="px-4 py-3">
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${getStatusBadgeClass(p.status)}">
+          <span class="w-1.5 h-1.5 rounded-full ${p.status === 'Berjalan' ? 'bg-amber-500' : 'bg-emerald-500'}"></span>
+          ${p.status}
+        </span>
+      </td>
+      <td class="px-4 py-3 text-center">
+        <div class="flex items-center justify-center gap-1.5">
+          <button onclick="openDetailModal('${p.id}')" title="Detail / Preview"
+            class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+            <i class="fa-solid fa-eye text-[11px]"></i>
+          </button>
+          <button onclick="openEditModal('${p.id}')" title="Edit Data"
+            class="w-7 h-7 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-600 flex items-center justify-center transition">
+            <i class="fa-solid fa-pen text-[11px]"></i>
+          </button>
+          <button onclick="handleDelete('${p.id}', '${p.nama.replace(/'/g, "\\'")}')" title="Hapus Proyek"
+            class="w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center transition">
+            <i class="fa-solid fa-trash text-[11px]"></i>
+          </button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderGridView(projects) {
+  const container = document.getElementById('grid-container');
+  if (projects.length === 0) {
+    container.innerHTML = `
+      <div class="col-span-full py-16 text-center text-slate-400">
+        <i class="fa-solid fa-folder-open text-3xl mb-2 block"></i>
+        <p>Tidak ada proyek yang cocok</p>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = projects.map(p => `
+    <div class="project-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col justify-between">
+      <div>
+        <div class="relative h-36 bg-slate-100 overflow-hidden">
+          <img src="${p.gambar || 'assets/images/projects/default.jpg'}" alt="${p.nama}"
+               onerror="this.src='https://images.unsplash.com/photo-1541888946425-d0fbb18615f8?w=500&auto=format&fit=crop&q=80'"
+               class="w-full h-full object-cover" />
+          <div class="absolute top-3 left-3 flex gap-1.5">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${getCategoryBadgeClass(p.kategori)} backdrop-blur-md bg-white/90">
+              ${p.kategori}
+            </span>
+          </div>
+          <div class="absolute top-3 right-3">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${getStatusBadgeClass(p.status)} backdrop-blur-md bg-white/90">
+              ${p.status}
+            </span>
+          </div>
+        </div>
+
+        <div class="p-4">
+          <p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">${p.pemberiKerja}</p>
+          <h3 class="font-bold text-slate-800 text-sm mt-0.5 line-clamp-1 hover:text-brand-600 cursor-pointer"
+              onclick="openDetailModal('${p.id}')">${p.nama}</h3>
+          <p class="text-xs text-slate-500 mt-1 line-clamp-2">${p.deskripsi || 'Tidak ada deskripsi detail proyek.'}</p>
+          
+          <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between">
+            <div>
+              <p class="text-[10px] text-slate-400">Nilai Kontrak</p>
+              <p class="text-xs font-extrabold text-brand-600">${formatRupiah(p.nilaiKontrak, true)}</p>
+            </div>
+            <div class="text-right">
+              <p class="text-[10px] text-slate-400">Tahun</p>
+              <p class="text-xs font-bold text-slate-700">${p.tahun}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-4 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+        <span class="text-[10px] text-slate-400"><i class="fa-solid fa-location-dot text-rose-500 mr-1"></i>${p.lokasi || 'Indonesia'}</span>
+        <div class="flex items-center gap-1.5">
+          <button onclick="openDetailModal('${p.id}')" class="px-2 py-1 bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 rounded-lg text-[10px] font-semibold transition">
+            Detail
+          </button>
+          <button onclick="openEditModal('${p.id}')" class="px-2 py-1 bg-amber-500 text-white rounded-lg text-[10px] font-semibold hover:bg-amber-600 transition">
+            Edit
+          </button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function updateMetrics(projects) {
+  const allProjects = getProjects();
+  document.getElementById('badge-total-proyek').textContent = `${allProjects.length} Proyek`;
+  const totalNilai = allProjects.reduce((sum, p) => sum + (Number(p.nilaiKontrak) || 0), 0);
+  document.getElementById('total-nilai-text').textContent = formatRupiah(totalNilai, true);
+}
+
+// ─── MODAL CONTROLLERS ───
+function openCreateModal() {
+  document.getElementById('project-form').reset();
+  document.getElementById('form-id').value = '';
+  document.getElementById('modal-title').textContent = 'Tambah Proyek Baru';
+  document.getElementById('modal-icon').className = 'fa-solid fa-folder-plus';
+  document.getElementById('form-preview-nilai').textContent = '';
+  document.getElementById('project-modal').classList.remove('hidden');
+}
+
+function openEditModal(id) {
+  const p = getProjectById(id);
+  if (!p) {
+    showToast('Proyek tidak ditemukan', 'danger');
+    return;
+  }
+  document.getElementById('form-id').value           = p.id;
+  document.getElementById('form-nama').value         = p.nama;
+  document.getElementById('form-pemberiKerja').value = p.pemberiKerja;
+  document.getElementById('form-nilaiKontrak').value = p.nilaiKontrak;
+  document.getElementById('form-kategori').value     = p.kategori;
+  document.getElementById('form-subKategori').value  = p.subKategori || '';
+  document.getElementById('form-tahun').value        = p.tahun;
+  document.getElementById('form-lokasi').value       = p.lokasi || '';
+  document.getElementById('form-durasi').value       = p.durasi || 6;
+  document.getElementById('form-status').value       = p.status;
+  document.getElementById('form-deskripsi').value    = p.deskripsi || '';
+  document.getElementById('form-gambar').value       = p.gambar || '';
+
+  document.getElementById('modal-title').textContent = `Edit: ${p.nama}`;
+  document.getElementById('modal-icon').className = 'fa-solid fa-pen-to-square';
+  document.getElementById('form-preview-nilai').textContent = formatRupiah(p.nilaiKontrak);
+
+  closeDetailModal();
+  document.getElementById('project-modal').classList.remove('hidden');
+}
+
+function closeModal() {
+  document.getElementById('project-modal').classList.add('hidden');
+}
+
+function handleFormSubmit(e) {
+  e.preventDefault();
+  const id = document.getElementById('form-id').value;
+  const projectData = {
+    nama        : document.getElementById('form-nama').value.trim(),
+    pemberiKerja: document.getElementById('form-pemberiKerja').value.trim(),
+    nilaiKontrak: Number(document.getElementById('form-nilaiKontrak').value),
+    kategori    : document.getElementById('form-kategori').value,
+    subKategori : document.getElementById('form-subKategori').value.trim(),
+    tahun       : Number(document.getElementById('form-tahun').value),
+    lokasi      : document.getElementById('form-lokasi').value.trim(),
+    durasi      : Number(document.getElementById('form-durasi').value),
+    status      : document.getElementById('form-status').value,
+    deskripsi   : document.getElementById('form-deskripsi').value.trim(),
+    gambar      : document.getElementById('form-gambar').value.trim() || 'assets/images/projects/default.jpg',
+  };
+
+  if (id) {
+    // UPDATE
+    const res = updateProject(id, projectData);
+    if (res.success) {
+      showToast('Data proyek berhasil diperbarui!', 'success');
+      closeModal();
+      renderAllViews();
+    } else {
+      showToast(res.message, 'danger');
+    }
+  } else {
+    // CREATE
+    const res = addProject(projectData);
+    if (res.success) {
+      showToast('Proyek baru berhasil ditambahkan!', 'success');
+      closeModal();
+      renderAllViews();
+    } else {
+      showToast(res.message, 'danger');
+    }
+  }
+}
+
+function handleDelete(id, nama) {
+  if (confirm(`Yakin ingin menghapus proyek:\n"${nama}"?\n\nTindakan ini tidak dapat dibatalkan.`)) {
+    const res = deleteProject(id);
+    if (res.success) {
+      showToast('Proyek berhasil dihapus.', 'info');
+      renderAllViews();
+    } else {
+      showToast(res.message, 'danger');
+    }
+  }
+}
+
+// ─── DETAIL MODAL ───
+function openDetailModal(id) {
+  const p = getProjectById(id);
+  if (!p) return;
+  document.getElementById('detail-nama').textContent    = p.nama;
+  document.getElementById('detail-pemberi').textContent = p.pemberiKerja;
+  document.getElementById('detail-nilai').textContent   = formatRupiah(p.nilaiKontrak);
+  document.getElementById('detail-tahun').textContent   = `${p.tahun} (${p.durasi || '-'} Bulan)`;
+  document.getElementById('detail-status').textContent  = `${p.status} • ${p.lokasi || 'Indonesia'}`;
+  document.getElementById('detail-deskripsi').textContent = p.deskripsi || 'Tidak ada deskripsi detail proyek.';
+  document.getElementById('detail-badge-kat').textContent = `${p.kategori} - ${p.subKategori || 'Rekayasa'}`;
+  document.getElementById('detail-badge-kat').className   = `text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase ${getCategoryBadgeClass(p.kategori)} backdrop-blur-md`;
+  document.getElementById('detail-img').src             = p.gambar || 'assets/images/projects/default.jpg';
+  
+  document.getElementById('detail-edit-btn').onclick = () => openEditModal(p.id);
+  document.getElementById('detail-modal').classList.remove('hidden');
+}
+
+function closeDetailModal() {
+  document.getElementById('detail-modal').classList.add('hidden');
+}
+
+function setDefaultSampleImage() {
+  const samples = [
+    'assets/images/projects/ded-bendungan-rawa-pitu.jpg',
+    'assets/images/projects/sup-bendungan-bener.jpg',
+    'assets/images/projects/survey-geo-lausimeme.jpg'
+  ];
+  document.getElementById('form-gambar').value = samples[Math.floor(Math.random() * samples.length)];
+}
+
+document.getElementById('form-nilaiKontrak').addEventListener('input', function(e) {
+  const val = Number(e.target.value);
+  document.getElementById('form-preview-nilai').textContent = val ? formatRupiah(val) : '';
+});
+
+// ─── RESET & EXPORT ───
+function resetDataConfirmation() {
+  if (confirm('Reset seluruh data proyek kembali ke data dummy awal? Semua data baru yang dibuat akan hilang.')) {
+    resetToMockData();
+    showToast('Data berhasil direset ke dummy!', 'success');
+    renderAllViews();
+  }
+}
+
+function exportToCSV() {
+  const projects = getProjects();
+  if (projects.length === 0) {
+    showToast('Tidak ada data untuk diekspor', 'warning');
+    return;
+  }
+  let csv = 'ID,Nama Proyek,Pemberi Kerja,Kategori,Sub Kategori,Nilai Kontrak,Tahun,Status,Lokasi\n';
+  projects.forEach(p => {
+    csv += `"${p.id}","${p.nama.replace(/"/g, '""')}","${p.pemberiKerja}","${p.kategori}","${p.subKategori || ''}",${p.nilaiKontrak},${p.tahun},"${p.status}","${p.lokasi || ''}"\n`;
+  });
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = `portofolio-wahana-adya-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('File CSV berhasil diunduh!', 'success');
+}
+
+// ─── INIT ───
+document.addEventListener('DOMContentLoaded', () => {
+  renderAllViews();
+});
+</script>
+
+</body>
+</html>

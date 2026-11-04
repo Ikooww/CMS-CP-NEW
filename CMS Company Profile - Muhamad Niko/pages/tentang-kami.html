@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CMS Tentang Kami — PT. WAHANA ADYA</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              50 : '#eff6ff',
+              100: '#dbeafe',
+              500: '#005088',
+              600: '#004373',
+              700: '#00355b',
+            },
+            surface: '#f8fafc',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    ::-webkit-scrollbar           { width:5px; height:5px; }
+    ::-webkit-scrollbar-track     { background:#f1f5f9; }
+    ::-webkit-scrollbar-thumb     { background:#cbd5e1; border-radius:9999px; }
+    #sidebar { width: 220px; transition: width .25s cubic-bezier(.4,0,.2,1); }
+    #sidebar.sidebar-collapsed { width: 68px; }
+    #sidebar.sidebar-collapsed .nav-label,
+    #sidebar.sidebar-collapsed .brand-full,
+    #sidebar.sidebar-collapsed .search-bar,
+    #sidebar.sidebar-collapsed #sidebar-bottom { display:none; }
+    #sidebar.sidebar-collapsed .brand-icon { margin:auto; }
+    .fade-in { animation: fadeIn .3s ease both; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+  </style>
+</head>
+
+<body class="bg-surface font-sans antialiased h-full flex overflow-hidden text-slate-700">
+
+<!-- ══════════════════════════════════════════════
+     SIDEBAR
+════════════════════════════════════════════════ -->
+<aside id="sidebar" class="h-screen bg-white border-r border-slate-200 flex flex-col shrink-0 shadow-sm z-30 select-none overflow-hidden">
+  <div class="flex items-center gap-2.5 px-4 py-4 border-b border-slate-100">
+    <div class="brand-icon w-8 h-8 rounded-lg bg-brand-500 flex items-center justify-center shrink-0 text-white font-extrabold text-sm">W</div>
+    <div class="brand-full min-w-0">
+      <p class="text-xs font-extrabold text-slate-800 uppercase tracking-wide">Wahana Adya</p>
+      <p class="text-[10px] text-slate-400 font-medium truncate">CMS Person / Consultant</p>
+    </div>
+  </div>
+
+  <nav class="flex-1 px-2 py-2 space-y-0.5 overflow-y-auto">
+    <a href="dashboard.html" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-medium">
+      <i class="fa-solid fa-chart-pie w-4 shrink-0 text-center"></i><span class="nav-label">Dashboard</span>
+    </a>
+    <a href="landing.html" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-medium">
+      <i class="fa-solid fa-house w-4 shrink-0 text-center"></i><span class="nav-label">Landing Page</span>
+    </a>
+    <a href="about.html" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl bg-brand-500 text-white font-semibold text-sm">
+      <i class="fa-solid fa-circle-info w-4 shrink-0 text-center"></i><span class="nav-label">About Us</span>
+    </a>
+    <a href="services.html" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-medium">
+      <i class="fa-solid fa-briefcase w-4 shrink-0 text-center"></i><span class="nav-label">Services</span>
+    </a>
+    <a href="portfolio.html" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-medium">
+      <i class="fa-solid fa-layer-group w-4 shrink-0 text-center"></i><span class="nav-label">Portfolio</span>
+    </a>
+    <div class="my-2 border-t border-slate-100"></div>
+    <a href="messages.html" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-medium">
+      <i class="fa-solid fa-envelope w-4 shrink-0 text-center"></i><span class="nav-label">Messages</span>
+      <span class="nav-label ml-auto bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5 py-px">5</span>
+    </a>
+    <a href="settings.html" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-medium">
+      <i class="fa-solid fa-gear w-4 shrink-0 text-center"></i><span class="nav-label">Settings</span>
+    </a>
+  </nav>
+
+  <div id="sidebar-bottom" class="px-3 py-3 border-t border-slate-100 text-[10px] text-slate-400">
+    <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1"></span> Online &bull; Latency 24ms
+  </div>
+</aside>
+
+<!-- ══════════════════════════════════════════════
+     MAIN
+════════════════════════════════════════════════ -->
+<div class="flex-1 flex flex-col h-screen overflow-hidden">
+  <header class="bg-white border-b border-slate-200 px-5 h-14 flex items-center justify-between shrink-0 z-20 shadow-sm">
+    <div class="flex items-center gap-3">
+      <button id="sidebar-toggle" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500">
+        <i class="fa-solid fa-angles-left text-sm"></i>
+      </button>
+      <div class="flex items-center gap-1.5 text-xs text-slate-400">
+        <a href="dashboard.html" class="hover:text-slate-600">CMS Panel</a>
+        <i class="fa-solid fa-chevron-right text-[9px]"></i>
+        <span class="text-slate-700 font-semibold">Kelola Tentang Kami</span>
+      </div>
+    </div>
+    <div class="w-8 h-8 rounded-full bg-brand-500 text-white text-xs font-extrabold flex items-center justify-center">MN</div>
+  </header>
+
+  <main class="flex-1 overflow-y-auto p-6 space-y-6 bg-surface max-w-5xl">
+    <div class="fade-in">
+      <h1 class="text-xl font-extrabold text-slate-900">Kelola Profil Perusahaan &amp; Tim</h1>
+      <p class="text-xs text-slate-500 mt-0.5">Pengaturan profil PT. WAHANA ADYA, Visi &amp; Misi, dan Tenaga Ahli</p>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5 fade-in">
+      <h2 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-3">Profil Legalitas &amp; Sejarah</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Perusahaan</label>
+          <input type="text" value="PT. WAHANA ADYA" class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Tahun Berdiri</label>
+          <input type="text" value="1977 (45+ Tahun Pengalaman)" class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Kantor Pusat</label>
+          <input type="text" value="Bandung, Jawa Barat" class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Jaringan Kantor Cabang</label>
+          <input type="text" value="Malang, Aceh, Papua, Banten" class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+      </div>
+
+      <h2 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-3 pt-3">Visi &amp; Misi Perusahaan</h2>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Visi</label>
+          <textarea rows="2" class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none">Menjadi perusahaan konsultan rekayasa teknik terkemuka di tingkat nasional yang memberikan solusi infrastruktur berkelanjutan, andal, dan berintegritas tinggi.</textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Misi</label>
+          <textarea rows="3" class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none">1. Memberikan layanan jasa konsultansi teknik bermutu tinggi berstandar SNI & internasional.
+2. Mengembangkan kompetensi tenaga ahli rekayasa keairan, transportasi, dan geoteknik.
+3. Mendukung pembangunan infrastruktur strategis nasional demi kesejahteraan masyarakat.</textarea>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-slate-100 flex justify-end">
+        <button onclick="alert('Profil berhasil diperbarui!')" class="px-5 py-2.5 bg-brand-500 hover:bg-brand-600 text-white rounded-xl text-xs font-bold shadow-sm transition">
+          <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Profil
+        </button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="../Assets/js/mock-data.js"></script>
+<script src="../Assets/js/main.js"></script>
+</body>
+</html>

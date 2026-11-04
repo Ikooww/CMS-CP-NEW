@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inbox Pesan & Inkuiri — PT. WAHANA ADYA CMS</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              50 : '#eff6ff',
+              100: '#dbeafe',
+              500: '#005088',
+              600: '#004373',
+              700: '#00355b',
+            },
+            surface: '#f8fafc',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    ::-webkit-scrollbar           { width:5px; height:5px; }
+    ::-webkit-scrollbar-track     { background:#f1f5f9; }
+    ::-webkit-scrollbar-thumb     { background:#cbd5e1; border-radius:9999px; }
+    #sidebar { width: 220px; transition: width .25s cubic-bezier(.4,0,.2,1); }
+    #sidebar.sidebar-collapsed { width: 68px; }
+    #sidebar.sidebar-collapsed .nav-label,
+    #sidebar.sidebar-collapsed .brand-full,
+    #sidebar.sidebar-collapsed .search-bar,
+    #sidebar.sidebar-collapsed #sidebar-bottom { display:none; }
+    #sidebar.sidebar-collapsed .brand-icon { margin:auto; }
+    .fade-in { animation: fadeIn .3s ease both; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+  </style>
+</head>
+
+<body class="bg-surface font-sans antialiased h-full flex overflow-hidden text-slate-700">
+
+<!-- ══════════════════════════════════════════════
+     SIDEBAR
+════════════════════════════════════════════════ -->
+<aside id="sidebar" class="h-screen bg-white border-r border-slate-200 flex flex-col shrink-0 shadow-sm z-30 select-none overflow-hidden">
+  <div class="flex items-center gap-2.5 px-4 py-4 border-b border-slate-100">
+    <div class="brand-icon w-8 h-8 rounded-lg bg-brand-500 flex items-center justify-center shrink-0 text-white font-extrabold text-sm">W</div>
+    <div class="brand-full min-w-0">
+      <p class="text-xs font-extrabold text-slate-800 uppercase tracking-wide">Wahana Adya</p>
+      <p class="text-[10px] text-slate-400 font-medium truncate">CMS Person / Consultant</p>
+    </div>
+  </div>
+
+  <nav class="flex-1 px-2 py-2 space-y-0.5 overflow-y-auto">
+    <a href="dashboard.html" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-medium">
+      <i class="fa-solid fa-chart-pie w-4 shrink-0 text-center"></i><span class="nav-label">Dashboard</span>
+    </a>
+    <a href="landing.html" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-medium">
+      <i class="fa-solid fa-house w-4 shrink-0 text-center"></i><span class="nav-label">Landing Page</span>
+    </a>
+    <a href="about.html" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-medium">
+      <i class="fa-solid fa-circle-info w-4 shrink-0 text-center"></i><span class="nav-label">About Us</span>
+    </a>
+    <a href="services.html" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-medium">
+      <i class="fa-solid fa-briefcase w-4 shrink-0 text-center"></i><span class="nav-label">Services</span>
+    </a>
+    <a href="portfolio.html" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-medium">
+      <i class="fa-solid fa-layer-group w-4 shrink-0 text-center"></i><span class="nav-label">Portfolio</span>
+    </a>
+    <div class="my-2 border-t border-slate-100"></div>
+    <a href="messages.html" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl bg-brand-500 text-white font-semibold text-sm">
+      <i class="fa-solid fa-envelope w-4 shrink-0 text-center"></i><span class="nav-label">Messages</span>
+      <span class="nav-label ml-auto bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5 py-px">5</span>
+    </a>
+    <a href="settings.html" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 text-sm font-medium">
+      <i class="fa-solid fa-gear w-4 shrink-0 text-center"></i><span class="nav-label">Settings</span>
+    </a>
+  </nav>
+
+  <div id="sidebar-bottom" class="px-3 py-3 border-t border-slate-100 text-[10px] text-slate-400">
+    <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1"></span> Online &bull; Latency 24ms
+  </div>
+</aside>
+
+<!-- ══════════════════════════════════════════════
+     MAIN INBOX VIEW
+════════════════════════════════════════════════ -->
+<div class="flex-1 flex flex-col h-screen overflow-hidden">
+  <header class="bg-white border-b border-slate-200 px-5 h-14 flex items-center justify-between shrink-0 z-20 shadow-sm">
+    <div class="flex items-center gap-3">
+      <button id="sidebar-toggle" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500">
+        <i class="fa-solid fa-angles-left text-sm"></i>
+      </button>
+      <div class="flex items-center gap-1.5 text-xs text-slate-400">
+        <a href="dashboard.html" class="hover:text-slate-600">CMS Panel</a>
+        <i class="fa-solid fa-chevron-right text-[9px]"></i>
+        <span class="text-slate-700 font-semibold">Inbox Pesan &amp; Inkuiri</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-full bg-brand-500 text-white text-xs font-extrabold flex items-center justify-center">MN</div>
+    </div>
+  </header>
+
+  <main class="flex-1 overflow-hidden flex bg-surface">
+    <!-- List Inbox (Left) -->
+    <div class="w-full md:w-5/12 border-r border-slate-200 flex flex-col h-full bg-white">
+      <div class="p-4 border-b border-slate-100">
+        <h1 class="text-base font-bold text-slate-800">Inkuiri Klien BWS/PUPR</h1>
+        <p class="text-xs text-slate-400 mt-0.5">Permintaan penawaran, konsultansi &amp; koordinasi teknis</p>
+      </div>
+
+      <div class="flex-1 overflow-y-auto divide-y divide-slate-100" id="inbox-list">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+
+    <!-- Message Detail (Right) -->
+    <div class="hidden md:flex flex-1 flex-col h-full bg-slate-50 overflow-y-auto p-6" id="detail-panel">
+      <!-- Selected message details rendered here -->
+      <div class="m-auto text-center text-slate-400 py-20" id="empty-state-msg">
+        <i class="fa-solid fa-envelope-open text-4xl mb-3 text-slate-300 block"></i>
+        <p class="font-semibold text-slate-600">Pilih pesan di sebelah kiri untuk membaca detail</p>
+      </div>
+      <div id="active-msg-content" class="hidden space-y-5 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm fade-in">
+        <!-- Injected by JS -->
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="../Assets/js/mock-data.js"></script>
+<script src="../Assets/js/main.js"></script>
+
+<script>
+const INBOX_DATA = [
+  {
+    id: 1,
+    nama: 'Ir. Bambang Hermanto',
+    instansi: 'Satker BWS Kalimantan V (APBN Murni 2024)',
+    email: 'bambang.hermanto@pu.go.id',
+    telepon: '+62 811-5421-990',
+    waktu: '35 Menit lalu',
+    subjek: 'Permohonan Adendum & Konsultansi Tambahan Supervisi DED Irigasi Rawa',
+    isi: 'Sehubungan dengan adanya perubahan trase saluran primer pada Paket Supervisi DED Irigasi Rawa Kabupaten Bulungan, kami mengundang Tim Leader dan Tenaga Ahli Hidrologi PT. Wahana Adya untuk menghadiri Rapat Koordinasi Teknis pada hari Senin mendatang. Harap siapkan materi presentasi terkait desain pintu air dan evaluasi debit banjir rancangan.',
+    status: 'Perlu Respon',
+    kategori: 'Keairan & Irigasi'
+  },
+  {
+    id: 2,
+    nama: 'Dina Martina, S.T.',
+    instansi: 'Dinas PUPR Prov. Jawa Timur (APBD Tingkat I)',
+    email: 'dina.martina@jatimprov.go.id',
+    telepon: '+62 812-3098-771',
+    waktu: '2 Jam lalu',
+    subjek: 'Permintaan Penawaran Kajian AMDAL & Pemodelan Hidrologi Waduk Karangkates',
+    isi: 'Dinas PUPR Provinsi Jawa Timur mengundang PT. Wahana Adya untuk memasukkan proposal teknis dan biaya terkait pekerjaan Kajian Kelayakan Lingkungan (AMDAL) dan Pemodelan Sedimentasi Waduk Karangkates. Diperlukan personil Tenaga Ahli Utama SDA dan Ahli Lingkungan.',
+    status: 'Perlu Respon',
+    kategori: 'Lingkungan'
+  },
+  {
+    id: 3,
+    nama: 'Hendra Wijaya',
+    instansi: 'PT Wijaya Karya (Persero) Tbk - KSO',
+    email: 'hendra.w@wika-kso.co.id',
+    telepon: '+62 813-8890-123',
+    waktu: 'Kemarin (18:40)',
+    subjek: 'Koordinasi Tenaga Ahli Geoteknik & Uji Sondir/SPT Tanah Lapangan',
+    isi: 'Kami memerlukan dukungan pengujian tanah lapangan (CPT/Sondir 20 ton dan pemboran inti) untuk lokasi struktur spillway bendungan paket 2. Mohon kirimkan ketersediaan mobilisasi peralatan laboratorium mekanika tanah PT. Wahana Adya.',
+    status: 'Sudah Dihubungi',
+    kategori: 'Geoteknik'
+  },
+  {
+    id: 4,
+    nama: 'PPK Perencanaan BWS Bali-Penida',
+    instansi: 'Satker SNVT PJSA Bali-Penida',
+    email: 'perencanaan.bali@pu.go.id',
+    telepon: '+62 821-4567-890',
+    waktu: '2 Hari lalu',
+    subjek: 'Konfirmasi Jadwal Paparan Laporan Antara SID Pengendalian Banjir Tukad Mati',
+    isi: 'Sidang Pleno Komisi Teknis untuk evaluasi Laporan Antara pekerjaan SID Pengendalian Banjir Tukad Mati dijadwalkan pada hari Kamis pukul 10:00 WITA. Mohon Tim Leader membawa Slide Deck dan Video Simulasi HEC-RAS.',
+    status: 'Terjadwal',
+    kategori: 'SDA'
+  }
+];
+
+let selectedId = null;
+
+function renderInboxList() {
+  const container = document.getElementById('inbox-list');
+  container.innerHTML = INBOX_DATA.map(m => `
+    <div onclick="selectMessage(${m.id})" class="p-4 cursor-pointer hover:bg-slate-50 transition ${selectedId === m.id ? 'bg-brand-50/70 border-l-4 border-brand-500' : ''}">
+      <div class="flex items-center justify-between mb-1">
+        <h4 class="font-bold text-xs text-slate-800 truncate">${m.nama}</h4>
+        <span class="text-[10px] text-slate-400">${m.waktu}</span>
+      </div>
+      <p class="text-[11px] font-semibold text-brand-600 line-clamp-1">${m.subjek}</p>
+      <p class="text-xs text-slate-500 line-clamp-2 mt-1 leading-relaxed">${m.isi}</p>
+      <div class="mt-2 flex items-center justify-between">
+        <span class="text-[10px] text-slate-400 font-medium">${m.instansi}</span>
+        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${m.status === 'Perlu Respon' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${m.status}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function selectMessage(id) {
+  selectedId = id;
+  renderInboxList();
+  const m = INBOX_DATA.find(x => x.id === id);
+  if (!m) return;
+
+  document.getElementById('empty-state-msg').classList.add('hidden');
+  const panel = document.getElementById('active-msg-content');
+  panel.classList.remove('hidden');
+
+  panel.innerHTML = `
+    <div class="flex items-start justify-between border-b border-slate-100 pb-4">
+      <div>
+        <span class="text-[10px] font-bold uppercase tracking-wider bg-brand-50 text-brand-700 px-2.5 py-1 rounded-full">${m.kategori}</span>
+        <h2 class="text-base font-extrabold text-slate-900 mt-2">${m.subjek}</h2>
+        <p class="text-xs text-slate-500 mt-1">Dari: <strong class="text-slate-800">${m.nama}</strong> (${m.instansi})</p>
+        <p class="text-[11px] text-slate-400 mt-0.5"><i class="fa-solid fa-envelope mr-1"></i>${m.email} &bull; <i class="fa-solid fa-phone ml-2 mr-1"></i>${m.telepon}</p>
+      </div>
+      <span class="text-xs font-bold px-3 py-1 rounded-full ${m.status === 'Perlu Respon' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${m.status}</span>
+    </div>
+
+    <div class="text-xs text-slate-700 leading-relaxed py-2">
+      <p class="whitespace-pre-line">${m.isi}</p>
+    </div>
+
+    <div class="border-t border-slate-100 pt-4 flex items-center justify-between">
+      <span class="text-[11px] text-slate-400">Diterima: ${m.waktu}</span>
+      <div class="flex gap-2">
+        <a href="mailto:${m.email}?subject=RE: ${encodeURIComponent(m.subjek)}"
+           class="px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+          <i class="fa-solid fa-reply"></i> Balas Email
+        </a>
+        <button onclick="markDone(${m.id})" class="px-4 py-2 border border-slate-200 hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold transition">
+          Tandai Selesai
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function markDone(id) {
+  const m = INBOX_DATA.find(x => x.id === id);
+  if (m) {
+    m.status = 'Selesai / Terjawab';
+    selectMessage(id);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderInboxList();
+  selectMessage(1); // default pilih pesan pertama
+});
+</script>
+
+</body>
+</html>
